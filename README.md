@@ -16,8 +16,13 @@ Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
 ## Comment marchent les notifications
 
-Pas de serveur relais : l'appli vérifie le forum en arrière-plan (toutes les 15 min par défaut)
-avec la session de l'utilisateur, et lit les compteurs d'alertes et de MP de SMF.
+**Push instantané (FCM)** — si `app/google-services.json` est présent au build :
+l'appli envoie son jeton à `https://www.potesnroll.com/pnr-push/register.php` (session SMF),
+et le service `pnr-push` de SuperNAS surveille la base SMF (alertes, MP) et pousse chaque
+nouveauté via Firebase en quelques secondes. Installation : voir `server/push/` ci-dessous.
+
+**Secours** : l'appli vérifie aussi le forum en arrière-plan (toutes les 15 min par défaut)
+avec la session de l'utilisateur. Les deux sont dédoublonnés.
 
 - Il faut être connecté dans l'appli avec **« Rester connecté »** coché.
 - Délai : jusqu'à 15 min (limite Android). Si ça traîne, *Réglages → Optimisation de la batterie*.
@@ -38,6 +43,20 @@ Secrets à créer (*Settings → Secrets and variables → Actions*) pour une si
 | `KEYSTORE_PASSWORD` | son mot de passe |
 
 Sans ces secrets, l'APK est signée avec une clé temporaire : on ne pourra pas mettre à jour par-dessus.
+
+## Service push sur SuperNAS
+
+1. Clé du compte de service Firebase (console Firebase → Paramètres du projet → Comptes de service
+   → Générer une nouvelle clé privée) copiée dans `/etc/pnr-push/service-account.json`.
+   **Ne jamais la committer.**
+2. En root :
+   ```bash
+   cd /root && git clone https://github.com/Kianouch/claude-potesnroll.com.git
+   bash claude-potesnroll.com/server/push/install.sh /opt/sites/potesnroll.com/www
+   ```
+3. Vérifier : `journalctl -fu pnr-push`, `pnr-push --tokens`, `pnr-push --test PSEUDO`.
+
+Mise à jour : `cd /root/claude-potesnroll.com && git pull && bash server/push/install.sh`.
 
 ## Liens qui s'ouvrent dans l'appli (optionnel)
 

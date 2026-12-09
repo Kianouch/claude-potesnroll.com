@@ -8,6 +8,12 @@ val ciVersionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
 val ciVersionName = System.getenv("VERSION_NAME") ?: "1.0.0-dev"
 val keystoreFile: String? = System.getenv("KEYSTORE_FILE")
 
+// Push FCM : actif seulement si app/google-services.json est présent
+val hasGoogleServices = file("google-services.json").exists()
+if (hasGoogleServices) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.potesnroll.app"
     compileSdk = 35
@@ -18,6 +24,7 @@ android {
         targetSdk = 35
         versionCode = ciVersionCode
         versionName = ciVersionName
+        buildConfigField("boolean", "PUSH_ENABLED", hasGoogleServices.toString())
     }
 
     signingConfigs {
@@ -64,4 +71,6 @@ dependencies {
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("org.jsoup:jsoup:1.18.1")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 }

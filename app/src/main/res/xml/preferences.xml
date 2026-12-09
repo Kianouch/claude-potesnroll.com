@@ -61,6 +61,9 @@
             app:entryValues="@array/interval_values"
             app:useSimpleSummaryProvider="true" />
         <Preference
+            app:key="push_status"
+            app:title="Push instantané" />
+        <Preference
             app:key="notif_test"
             app:title="Vérifier maintenant"
             app:summary="Lance une vérification et affiche le résultat en notification" />

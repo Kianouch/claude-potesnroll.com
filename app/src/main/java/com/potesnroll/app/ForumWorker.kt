@@ -23,6 +23,7 @@ class ForumWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         val ctx = applicationContext
         val manual = inputData.getBoolean(KEY_MANUAL, false)
         if (!manual && !Prefs.notifEnabled(ctx)) return@withContext Result.success()
+        Push.refresh(ctx)
         lock.withLock {
             try {
                 val report = ForumChecker(ctx).check()

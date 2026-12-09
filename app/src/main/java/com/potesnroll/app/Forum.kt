@@ -44,6 +44,11 @@ object Prefs {
     fun putList(c: Context, key: String, values: List<String>) =
         sp(c).edit().putString(key, values.takeLast(300).joinToString("\n")).apply()
 
+    fun string(c: Context, key: String): String? = sp(c).getString(key, null)
+    fun setString(c: Context, key: String, v: String) = sp(c).edit().putString(key, v).apply()
+    fun long(c: Context, key: String): Long = sp(c).getLong(key, 0L)
+    fun setLong(c: Context, key: String, v: Long) = sp(c).edit().putLong(key, v).apply()
+
     fun flag(c: Context, key: String): Boolean = sp(c).getBoolean(key, false)
     fun setFlag(c: Context, key: String) = sp(c).edit().putBoolean(key, true).apply()
     fun int(c: Context, key: String): Int = sp(c).getInt(key, 0)

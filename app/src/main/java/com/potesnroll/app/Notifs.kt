@@ -97,11 +97,20 @@ object Notifs {
         Forum.INDEX + "?action=unread"
     )
 
+    fun pushPm(ctx: Context, id: String, title: String?, text: String, url: String) = post(
+        ctx, ("m" + id).hashCode(), CH_PM, title ?: "Nouveau message privé", text, url
+    )
+
+    fun pushTest(ctx: Context, text: String?) = post(
+        ctx, 5, CH_INFO, "Push Potes'n'Roll", text ?: "Le push instantané fonctionne !", Forum.INDEX
+    )
+
     fun test(ctx: Context, r: ForumChecker.Report) {
         val text = if (!r.loggedIn) {
             "Tu n'es pas connecté au forum dans l'appli. Connecte-toi en cochant « Rester connecté », puis relance le test."
         } else {
             "Connecté en tant que ${r.user ?: "?"} : ${r.alerts} alerte(s), ${r.pms} MP non lu(s). " +
+                "Push : ${Push.status(ctx)}. " +
                 if (r.notified > 0) "${r.notified} nouvelle(s) notification(s)." else "Rien de neuf, tout fonctionne."
         }
         post(ctx, ID_INFO, CH_INFO, "Test des notifications", text, Forum.INDEX)

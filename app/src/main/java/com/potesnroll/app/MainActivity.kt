@@ -242,6 +242,7 @@ class MainActivity : AppCompatActivity() {
                 offline.isVisible = hadError
                 injectDarkFallback()
                 CookieManager.getInstance().flush()
+                Push.refresh(this@MainActivity)
             }
 
             override fun onReceivedError(

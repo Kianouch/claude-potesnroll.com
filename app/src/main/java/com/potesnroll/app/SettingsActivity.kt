@@ -68,6 +68,12 @@ class SettingsActivity : AppCompatActivity() {
 
             findPreference<androidx.preference.Preference>("version")?.summary = BuildConfig.VERSION_NAME
 
+            findPreference<androidx.preference.Preference>("push_status")?.setOnPreferenceClickListener {
+                Push.refresh(requireContext(), force = true)
+                Toast.makeText(requireContext(), "Enregistrement push relancé…", Toast.LENGTH_SHORT).show()
+                view?.postDelayed({ updatePushStatus() }, 3000)
+                true
+            }
             findPreference<androidx.preference.Preference>("notif_test")?.setOnPreferenceClickListener {
                 askPermission()
                 ForumWorker.runNow(requireContext())
@@ -104,8 +110,14 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        private fun updatePushStatus() {
+            val ctx = context ?: return
+            findPreference<androidx.preference.Preference>("push_status")?.summary = Push.status(ctx)
+        }
+
         override fun onResume() {
             super.onResume()
+            updatePushStatus()
             PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .registerOnSharedPreferenceChangeListener(listener)
         }

@@ -8,5 +8,6 @@ class PnrApp : Application() {
         ThemeHelper.apply(Prefs.theme(this))
         Notifs.createChannels(this)
         ForumWorker.schedule(this)
+        Push.refresh(this)
     }
 }
