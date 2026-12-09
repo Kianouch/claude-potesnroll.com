@@ -28,7 +28,7 @@ avec la session de l'utilisateur, et lit les compteurs d'alertes et de MP de SMF
 ## Construire l'APK
 
 GitHub Actions construit l'APK à chaque push (onglet **Actions → artefact**).
-Un tag `vX.Y.Z` publie l'APK dans **Releases**.
+Changer le numéro dans `version.txt` et pousser sur `main` publie une nouvelle release avec l'APK.
 
 Secrets à créer (*Settings → Secrets and variables → Actions*) pour une signature stable :
 
