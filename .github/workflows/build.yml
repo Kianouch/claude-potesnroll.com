@@ -41,17 +41,24 @@ jobs:
       - name: Clé de signature
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            # tolère espaces / retours à la ligne ajoutés au copier-coller
+            printf '%s' "$KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/release.jks"
+            PW=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d ' \r\n')
+            echo "::add-mask::$PW"
+            if ! keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$PW" -alias potesnroll >/dev/null; then
+              echo "::error::Clé ou mot de passe invalide : vérifie les secrets KEYSTORE_BASE64 et KEYSTORE_PASSWORD."
+              exit 1
+            fi
+            echo "KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
           else
             echo "::warning::Secret KEYSTORE_BASE64 absent : APK signée avec une clé de test temporaire (pas de mise à jour possible par-dessus)."
           fi
 
       - name: Build
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: gradle --no-daemon assembleRelease
 
       - name: Renommer l'APK
