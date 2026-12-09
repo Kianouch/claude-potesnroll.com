@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Affichage">
+        <ListPreference
+            app:key="theme"
+            app:title="Mode jour / nuit"
+            app:defaultValue="auto"
+            app:entries="@array/theme_entries"
+            app:entryValues="@array/theme_values"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="text_zoom"
+            app:title="Taille du texte"
+            app:defaultValue="100"
+            app:entries="@array/zoom_entries"
+            app:entryValues="@array/zoom_values"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="start_page"
+            app:title="Page d'ouverture"
+            app:defaultValue="index.php"
+            app:entries="@array/start_entries"
+            app:entryValues="@array/start_values"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="pull_to_refresh"
+            app:title="Tirer pour rafraîchir"
+            app:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Notifications">
+        <SwitchPreferenceCompat
+            app:key="notif_enabled"
+            app:title="Activer les notifications"
+            app:summary="L'appli vérifie le forum en arrière-plan avec ta connexion"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="notif_alerts"
+            app:dependency="notif_enabled"
+            app:title="Alertes"
+            app:summary="Réponses à tes sujets, citations, mentions, j'aime…"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="notif_pm"
+            app:dependency="notif_enabled"
+            app:title="Messages privés"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="notif_posts"
+            app:dependency="notif_enabled"
+            app:title="Tous les nouveaux messages"
+            app:summary="Chaque nouveau message posté par les potes (sauf les tiens)"
+            app:defaultValue="false" />
+        <ListPreference
+            app:key="notif_interval"
+            app:dependency="notif_enabled"
+            app:title="Fréquence de vérification"
+            app:defaultValue="15"
+            app:entries="@array/interval_entries"
+            app:entryValues="@array/interval_values"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            app:key="notif_test"
+            app:title="Vérifier maintenant"
+            app:summary="Lance une vérification et affiche le résultat en notification" />
+        <Preference
+            app:key="battery"
+            app:title="Optimisation de la batterie"
+            app:summary="Si les notifications arrivent en retard, exclus l'appli de l'optimisation" />
+        <Preference
+            app:key="notif_system"
+            app:title="Réglages Android des notifications"
+            app:summary="Sons, vibration, priorité par catégorie" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="À propos">
+        <Preference
+            app:key="version"
+            app:title="Version" />
+    </PreferenceCategory>
+</PreferenceScreen>

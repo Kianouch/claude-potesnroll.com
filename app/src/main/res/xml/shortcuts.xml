@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut"
+        android:shortcutId="unread"
+        android:shortcutShortLabel="@string/sc_unread">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://www.potesnroll.com/index.php?action=unread"
+            android:targetClass="com.potesnroll.app.MainActivity"
+            android:targetPackage="com.potesnroll.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut"
+        android:shortcutId="replies"
+        android:shortcutShortLabel="@string/sc_replies">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://www.potesnroll.com/index.php?action=unreadreplies"
+            android:targetClass="com.potesnroll.app.MainActivity"
+            android:targetPackage="com.potesnroll.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut"
+        android:shortcutId="pm"
+        android:shortcutShortLabel="@string/sc_pm">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://www.potesnroll.com/index.php?action=pm"
+            android:targetClass="com.potesnroll.app.MainActivity"
+            android:targetPackage="com.potesnroll.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut"
+        android:shortcutId="alerts"
+        android:shortcutShortLabel="@string/sc_alerts">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://www.potesnroll.com/index.php?action=profile;area=showalerts"
+            android:targetClass="com.potesnroll.app.MainActivity"
+            android:targetPackage="com.potesnroll.app" />
+    </shortcut>
+</shortcuts>

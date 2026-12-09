@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#FF16202C</color>
+    <color name="brand_accent">#FFF28C28</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="page_bg">#FFFFFFFF</color>
+</resources>

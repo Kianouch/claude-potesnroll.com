@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="theme_entries">
+        <item>Automatique (comme le téléphone)</item>
+        <item>Jour</item>
+        <item>Nuit</item>
+    </string-array>
+    <string-array name="theme_values">
+        <item>auto</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
+
+    <string-array name="zoom_entries">
+        <item>Petit</item>
+        <item>Normal</item>
+        <item>Grand</item>
+        <item>Très grand</item>
+    </string-array>
+    <string-array name="zoom_values">
+        <item>85</item>
+        <item>100</item>
+        <item>115</item>
+        <item>130</item>
+    </string-array>
+
+    <string-array name="start_entries">
+        <item>Accueil du forum</item>
+        <item>Messages non lus</item>
+        <item>Réponses non lues</item>
+    </string-array>
+    <string-array name="start_values">
+        <item>index.php</item>
+        <item>index.php?action=unread</item>
+        <item>index.php?action=unreadreplies</item>
+    </string-array>
+
+    <string-array name="interval_entries">
+        <item>Toutes les 15 minutes</item>
+        <item>Toutes les 30 minutes</item>
+        <item>Toutes les heures</item>
+        <item>Toutes les 3 heures</item>
+    </string-array>
+    <string-array name="interval_values">
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>180</item>
+    </string-array>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Potes\'n\'Roll</string>
+    <string name="settings">Réglages</string>
+    <string name="offline">Impossible de joindre le forum.\nVérifie ta connexion.</string>
+    <string name="retry">Réessayer</string>
+
+    <string name="menu_theme">Mode jour / nuit</string>
+    <string name="menu_home">Accueil du forum</string>
+    <string name="menu_unread">Messages non lus</string>
+    <string name="menu_replies">Réponses non lues</string>
+    <string name="menu_alerts">Mes alertes</string>
+    <string name="menu_pm">Messages privés</string>
+    <string name="menu_refresh">Rafraîchir</string>
+    <string name="menu_share">Partager ce lien</string>
+
+    <string name="sc_unread">Non lus</string>
+    <string name="sc_replies">Réponses</string>
+    <string name="sc_pm">Messages privés</string>
+    <string name="sc_alerts">Alertes</string>
+</resources>

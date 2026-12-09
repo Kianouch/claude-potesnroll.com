@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.potesnroll.app",
+      "sha256_cert_fingerprints": [
+        "E2:11:A8:2B:90:A4:C4:67:4E:F0:82:D4:EC:DC:0E:80:70:60:94:63:8D:D8:F9:BE:B8:83:EF:42:0C:1A:12:E2"
+      ]
+    }
+  }
+]
