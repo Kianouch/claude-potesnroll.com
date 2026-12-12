@@ -3,9 +3,11 @@
 Toutes les versions de l'appli Android Potes'n'Roll.
 Le numéro de version publié est celui de `version.txt`.
 
-## [À venir] 0.3.0
+## [0.3.0] - 2026-12-12
 
-- **Push instantané** (Firebase) : alertes et MP en quelques secondes via le service `pnr-push` sur SuperNAS. *Code prêt, en attente de `google-services.json`.*
+- **Push instantané** (Firebase) : alertes et MP arrivent en quelques secondes, via le service `pnr-push` sur SuperNAS. La vérification toutes les 15 min reste en secours, sans doublons.
+- Le bouton **« Répondre »** apparaît sur les notifications de réponses, citations, mentions et MP.
+- Réglages : statut du push (appuyer pour relancer l'enregistrement).
 
 ## [0.2.0] - 2026-12-12
 

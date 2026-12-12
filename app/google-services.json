@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "96863154109",
+    "project_id": "potesnroll-notifications",
+    "storage_bucket": "potesnroll-notifications.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:96863154109:android:eeb277fa03afd04ec96cd4",
+        "android_client_info": {
+          "package_name": "com.potesnroll.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhpwGr2GJw8saaxWdKM_xC6SuGpttFOcE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
