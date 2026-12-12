@@ -11,6 +11,7 @@ Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
 | Version | Date | Principaux changements |
 |---|---|---|
+| 0.3.3 | 12/12/2026 | Correctif d'affichage du menu en mode jour |
 | 0.3.2 | 12/12/2026 | Correctif des mises à jour automatiques |
 | 0.3.1 | 12/12/2026 | Modification mineure sur le système de notifications |
 | 0.3.0 | 12/12/2026 | Push instantané (Firebase), bouton Répondre dans les notifications |
