@@ -50,13 +50,22 @@ class ForumWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
 
+        /**
+         * Vérification de secours : quand le push marche (et que « tous les nouveaux messages »
+         * est désactivé), une fois par heure suffit.
+         */
+        fun effectiveMinutes(ctx: Context): Int {
+            val chosen = Prefs.intervalMinutes(ctx).coerceAtLeast(15)
+            return if (Push.active(ctx) && !Prefs.notifPosts(ctx)) maxOf(chosen, 60) else chosen
+        }
+
         fun schedule(ctx: Context) {
             val wm = WorkManager.getInstance(ctx)
             if (!Prefs.notifEnabled(ctx)) {
                 wm.cancelUniqueWork(UNIQUE)
                 return
             }
-            val minutes = Prefs.intervalMinutes(ctx).toLong().coerceAtLeast(15)
+            val minutes = effectiveMinutes(ctx).toLong()
             val req = PeriodicWorkRequestBuilder<ForumWorker>(minutes, TimeUnit.MINUTES)
                 .setConstraints(network)
                 .build()

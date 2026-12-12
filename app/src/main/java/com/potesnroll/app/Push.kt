@@ -20,6 +20,11 @@ object Push {
     private const val REGISTER_URL = Forum.BASE + "pnr-push/register.php"
     private const val DAY = 24 * 60 * 60 * 1000L
 
+    /** Push opérationnel : enregistré avec succès il y a moins de 2 jours. */
+    fun active(ctx: Context): Boolean =
+        available(ctx) && Prefs.string(ctx, "push_last_result") == "ok" &&
+            System.currentTimeMillis() - Prefs.long(ctx, "push_ok") < 2 * DAY
+
     fun available(ctx: Context): Boolean =
         BuildConfig.PUSH_ENABLED && try {
             FirebaseApp.getApps(ctx).isNotEmpty()
@@ -74,10 +79,12 @@ object Push {
                 ?.bufferedReader()?.use { it.readText() }.orEmpty()
             c.disconnect()
             val ok = code == 200 && body.contains("\"ok\":true")
+            val wasActive = active(ctx)
             if (ok) {
                 Prefs.setString(ctx, "push_token", token)
                 Prefs.setLong(ctx, "push_ok", now)
                 Prefs.setString(ctx, "push_last_result", "ok")
+                if (!wasActive) ForumWorker.schedule(ctx)
             } else {
                 Prefs.setString(
                     ctx, "push_last_result",
@@ -88,6 +95,7 @@ object Push {
                     }
                 )
             }
+            if (!ok && wasActive) ForumWorker.schedule(ctx)
             ok
         } catch (e: Exception) {
             Prefs.setString(ctx, "push_last_result", "réseau : ${e.javaClass.simpleName}")

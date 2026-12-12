@@ -11,6 +11,7 @@ Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
 | Version | Date | Principaux changements |
 |---|---|---|
+| 0.3.1 | 12/12/2026 | Réglage « Vérification de secours » clarifié, moins de batterie quand le push marche |
 | 0.3.0 | 12/12/2026 | Push instantané (Firebase), bouton Répondre dans les notifications |
 | 0.2.0 | 12/12/2026 | Mises à jour automatiques, photos réduites, réponse depuis la notification, pastille et widget |
 | 0.1.0 | 09/12/2026 | Première version : forum, mode jour/nuit, notifications, raccourcis |
@@ -40,8 +41,9 @@ l'appli envoie son jeton à `https://www.potesnroll.com/pnr-push/register.php` (
 et le service `pnr-push` de SuperNAS surveille la base SMF (alertes, MP) et pousse chaque
 nouveauté via Firebase en quelques secondes. Installation : voir `server/push/` ci-dessous.
 
-**Secours** : l'appli vérifie aussi le forum en arrière-plan (toutes les 15 min par défaut)
-avec la session de l'utilisateur. Les deux sont dédoublonnés.
+**Vérification de secours** : l'appli vérifie aussi le forum en arrière-plan avec la session de
+l'utilisateur (15 min par défaut, 1 fois par heure quand le push est actif). Les deux sont dédoublonnés.
+Seule l'option « Tous les nouveaux messages » dépend uniquement de cette vérification.
 
 - Il faut être connecté dans l'appli avec **« Rester connecté »** coché.
 - Délai : jusqu'à 15 min (limite Android). Si ça traîne, *Réglages → Optimisation de la batterie*.

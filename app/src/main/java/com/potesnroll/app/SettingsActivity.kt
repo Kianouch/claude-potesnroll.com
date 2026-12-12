@@ -57,7 +57,8 @@ class SettingsActivity : AppCompatActivity() {
             when (key) {
                 "theme" -> ThemeHelper.apply(Prefs.theme(ctx))
                 "update_auto" -> Updates.schedule(ctx)
-                "notif_enabled", "notif_interval" -> {
+                "notif_enabled", "notif_interval", "notif_posts" -> {
+                    updatePushStatus()
                     ForumWorker.schedule(ctx)
                     if (key == "notif_enabled" && Prefs.notifEnabled(ctx)) askPermission()
                 }
@@ -126,6 +127,21 @@ class SettingsActivity : AppCompatActivity() {
         private fun updatePushStatus() {
             val ctx = context ?: return
             findPreference<androidx.preference.Preference>("push_status")?.summary = Push.status(ctx)
+            val chosen = Prefs.intervalMinutes(ctx)
+            val eff = ForumWorker.effectiveMinutes(ctx)
+            fun every(m: Int) = when {
+                m == 60 -> "toutes les heures"
+                m > 60 -> "toutes les ${m / 60} h"
+                else -> "toutes les $m min"
+            }
+            findPreference<androidx.preference.Preference>("notif_interval")?.summary = when {
+                eff != chosen ->
+                    "Push actif : vérification de secours ${every(eff)}. Ton choix (${every(chosen)}) reprend si le push tombe."
+                Push.active(ctx) && Prefs.notifPosts(ctx) ->
+                    "${every(chosen).replaceFirstChar { it.uppercase() }} : nécessaire pour « Tous les nouveaux messages », qui ne passe pas par le push"
+                else ->
+                    "${every(chosen).replaceFirstChar { it.uppercase() }} : prend le relais quand le push instantané ne fonctionne pas"
+            }
         }
 
         override fun onResume() {

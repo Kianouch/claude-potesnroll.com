@@ -46,6 +46,9 @@
     </PreferenceCategory>
 
     <PreferenceCategory app:title="Notifications">
+        <Preference
+            app:key="push_status"
+            app:title="Push instantané" />
         <SwitchPreferenceCompat
             app:key="notif_enabled"
             app:title="Activer les notifications"
@@ -71,14 +74,10 @@
         <ListPreference
             app:key="notif_interval"
             app:dependency="notif_enabled"
-            app:title="Fréquence de vérification"
+            app:title="Vérification de secours"
             app:defaultValue="15"
             app:entries="@array/interval_entries"
-            app:entryValues="@array/interval_values"
-            app:useSimpleSummaryProvider="true" />
-        <Preference
-            app:key="push_status"
-            app:title="Push instantané" />
+            app:entryValues="@array/interval_values" />
         <Preference
             app:key="notif_test"
             app:title="Vérifier maintenant"
