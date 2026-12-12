@@ -5,9 +5,7 @@ Le numéro de version publié est celui de `version.txt`.
 
 ## [0.3.1] - 2026-12-12
 
-- Réglages : « Fréquence de vérification » devient **« Vérification de secours »**, avec une explication claire (elle ne sert que si le push ne fonctionne pas, ou pour « Tous les nouveaux messages »).
-- Quand le push est actif, la vérification de secours passe automatiquement à **une fois par heure** (moins de batterie) ; elle revient à ton choix si le push tombe.
-- Le statut du push est affiché en tête de la section Notifications.
+- Modification mineure sur le système de notifications
 
 ## [0.3.0] - 2026-12-12
 
