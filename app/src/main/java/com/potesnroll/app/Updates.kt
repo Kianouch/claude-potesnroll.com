@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
 
 /** Mises à jour de l'appli depuis les releases GitHub du dépôt. */
 object Updates {
-    private const val API = "https://api.github.com/repos/Kianouch/claude-potesnroll.com/releases/latest"
+    private const val API = "https://api.github.com/repos/Kianouch/potesnroll.com-Android/releases/latest"
     private const val UNIQUE = "update-check"
 
     data class Release(val version: String, val notes: String, val apkUrl: String)
@@ -48,8 +48,23 @@ object Updates {
         }
 
     fun fetchLatest(): Release? {
-        val c = open(API)
-        c.setRequestProperty("Accept", "application/vnd.github+json")
+        // Suit les redirections (ex. dépôt renommé sur GitHub)
+        var url = API
+        var c: HttpURLConnection
+        var hops = 0
+        while (true) {
+            c = open(url)
+            c.setRequestProperty("Accept", "application/vnd.github+json")
+            val code = c.responseCode
+            if (code in 300..399 && hops++ < 5) {
+                val next = c.getHeaderField("Location")
+                c.disconnect()
+                if (next.isNullOrBlank()) return null
+                url = URL(URL(url), next).toString()
+                continue
+            }
+            break
+        }
         try {
             if (c.responseCode != 200) return null
             val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })

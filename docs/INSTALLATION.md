@@ -12,7 +12,7 @@ Ensuite, elle se met à jour toute seule.
 
 Sur ton téléphone, ouvre ce lien :
 
-👉 **https://github.com/Kianouch/claude-potesnroll.com/releases/latest**
+👉 **https://github.com/Kianouch/potesnroll.com-Android/releases/latest**
 
 Descends jusqu'à **Assets** et touche le fichier **`PotesnRoll-x.x.x.apk`**.
 Si le navigateur demande *« Ce type de fichier peut être dangereux, le télécharger quand même ? »*, réponds **Télécharger**.

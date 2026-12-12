@@ -2,7 +2,7 @@
 
 Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
-**📥 Télécharger : [dernière version](https://github.com/Kianouch/claude-potesnroll.com/releases/latest)** (fichier `.apk`, Android 8 minimum)
+**📥 Télécharger : [dernière version](https://github.com/Kianouch/potesnroll.com-Android/releases/latest)** (fichier `.apk`, Android 8 minimum)
 
 **📲 Première installation ? Suis le guide pas à pas : [Installer l'appli sur ton téléphone](docs/INSTALLATION.md)**
 (ce qu'il faut autoriser pour une appli hors Play Store, Play Protect, batterie, mises à jour)
@@ -11,6 +11,7 @@ Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
 | Version | Date | Principaux changements |
 |---|---|---|
+| 0.3.2 | 12/12/2026 | Correctif des mises à jour automatiques |
 | 0.3.1 | 12/12/2026 | Modification mineure sur le système de notifications |
 | 0.3.0 | 12/12/2026 | Push instantané (Firebase), bouton Répondre dans les notifications |
 | 0.2.0 | 12/12/2026 | Mises à jour automatiques, photos réduites, réponse depuis la notification, pastille et widget |
@@ -72,12 +73,13 @@ Sans ces secrets, l'APK est signée avec une clé temporaire : on ne pourra pas 
    **Ne jamais la committer.**
 2. En root :
    ```bash
-   cd /root && git clone https://github.com/Kianouch/claude-potesnroll.com.git
-   bash claude-potesnroll.com/server/push/install.sh /opt/sites/potesnroll.com/www
+   cd /root && git clone https://github.com/Kianouch/potesnroll.com-Android.git
+   bash potesnroll.com-Android/server/push/install.sh /opt/sites/potesnroll.com/www
    ```
 3. Vérifier : `journalctl -fu pnr-push`, `pnr-push --tokens`, `pnr-push --test PSEUDO`.
 
-Mise à jour : `cd /root/claude-potesnroll.com && git pull && bash server/push/install.sh`.
+Mise à jour : `cd /root/potesnroll.com-Android && git pull && bash server/push/install.sh`
+(sur SuperNAS, le clone d'origine s'appelle `/root/claude-potesnroll.com` : même commande dans ce dossier).
 
 ## Liens qui s'ouvrent dans l'appli (optionnel)
 
