@@ -103,6 +103,20 @@ def subject_of(c, p, ctype, cid):
         return ""
 
 
+def topic_of(c, p, a):
+    """Sujet concerné par l'alerte (pour le bouton « Répondre » de l'appli)."""
+    try:
+        if a.get("content_type") == "topic":
+            return int(a["content_id"])
+        if a.get("content_type") == "msg":
+            c.execute(f"SELECT id_topic FROM {p}messages WHERE id_msg = %s", (a["content_id"],))
+            row = c.fetchone()
+            return int(row["id_topic"]) if row else None
+    except Exception:
+        pass
+    return None
+
+
 def alert_text(c, p, a):
     try:
         extra = json.loads(a.get("extra") or "{}")
@@ -207,17 +221,21 @@ def tick(db, p, fcm, board, state):
             if a["is_read"]:
                 continue
             text = alert_text(c, p, a)
-            send_member(c, p, fcm, a["id_member"], {
+            data = {
                 "type": "alert", "id": a["id_alert"], "text": text,
                 "url": f"{board}/index.php?action=profile;area=showalerts;alert={a['id_alert']}",
-            })
+            }
+            topic = topic_of(c, p, a)
+            if topic and a.get("content_action") in ("reply", "topic", "quote", "mention"):
+                data["topic"] = topic
+            send_member(c, p, fcm, a["id_member"], data)
             log.info("Alerte %s -> membre %s : %s", a["id_alert"], a["id_member"], text)
 
         c.execute(f"SELECT COALESCE(MAX(id_pm), 0) AS m FROM {p}personal_messages")
         max_pm = int(c.fetchone()["m"])
         if max_pm > state["pm"]:
             c.execute(
-                f"SELECT pr.id_pm, pr.id_member, pm.from_name, pm.subject "
+                f"SELECT pr.id_pm, pr.id_member, pm.id_member_from, pm.from_name, pm.subject "
                 f"FROM {p}pm_recipients pr JOIN {p}personal_messages pm ON pm.id_pm = pr.id_pm "
                 f"WHERE pr.id_pm > %s AND pr.id_pm <= %s AND pr.is_read = 0 AND pr.deleted = 0 "
                 f"ORDER BY pr.id_pm", (state["pm"], max_pm))
@@ -227,6 +245,7 @@ def tick(db, p, fcm, board, state):
                     "type": "pm", "id": m["id_pm"],
                     "title": f"MP de {sender}", "text": unescape(m["subject"]),
                     "url": f"{board}/index.php?action=pm#msg{m['id_pm']}",
+                    "from_id": m["id_member_from"], "from_name": sender,
                 })
                 log.info("MP %s -> membre %s", m["id_pm"], m["id_member"])
             state["pm"] = max_pm

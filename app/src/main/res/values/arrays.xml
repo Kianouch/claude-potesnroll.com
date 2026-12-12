@@ -47,4 +47,17 @@
         <item>60</item>
         <item>180</item>
     </string-array>
+
+    <string-array name="photo_entries">
+        <item>Petite (1280 px)</item>
+        <item>Moyenne (1600 px)</item>
+        <item>Grande (2048 px)</item>
+        <item>Très grande (2560 px)</item>
+    </string-array>
+    <string-array name="photo_values">
+        <item>1280</item>
+        <item>1600</item>
+        <item>2048</item>
+        <item>2560</item>
+    </string-array>
 </resources>

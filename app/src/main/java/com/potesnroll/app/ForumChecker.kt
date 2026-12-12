@@ -51,6 +51,8 @@ class ForumChecker(private val ctx: Context) {
         val pms = amount(link(doc, "pm_menu_top", "action=pm"))
         val uid = Regex("""[;?&]u=(\d+)""").find(alertsLink.attr("href"))?.groupValues?.get(1)
 
+        Badge.set(ctx, alerts, pms)
+
         var notified = 0
         if (Prefs.notifAlerts(ctx)) notified += checkAlerts(alerts, uid)
         if (Prefs.notifPm(ctx)) notified += checkPms(pms)

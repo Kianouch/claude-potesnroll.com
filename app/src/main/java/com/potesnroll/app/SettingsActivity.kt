@@ -56,6 +56,7 @@ class SettingsActivity : AppCompatActivity() {
             val ctx = context ?: return@OnSharedPreferenceChangeListener
             when (key) {
                 "theme" -> ThemeHelper.apply(Prefs.theme(ctx))
+                "update_auto" -> Updates.schedule(ctx)
                 "notif_enabled", "notif_interval" -> {
                     ForumWorker.schedule(ctx)
                     if (key == "notif_enabled" && Prefs.notifEnabled(ctx)) askPermission()
@@ -79,6 +80,18 @@ class SettingsActivity : AppCompatActivity() {
                 ForumWorker.runNow(requireContext())
                 Toast.makeText(requireContext(), "Vérification lancée…", Toast.LENGTH_SHORT).show()
                 true
+            }
+            findPreference<androidx.preference.Preference>("update_check")?.apply {
+                summary = "Version installée : ${BuildConfig.VERSION_NAME}"
+                setOnPreferenceClickListener {
+                    startActivity(
+                        Intent(requireContext(), MainActivity::class.java)
+                            .setAction(MainActivity.ACTION_UPDATE)
+                            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    )
+                    requireActivity().finish()
+                    true
+                }
             }
             findPreference<androidx.preference.Preference>("battery")?.setOnPreferenceClickListener {
                 tryStart(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))

@@ -9,5 +9,7 @@ class PnrApp : Application() {
         Notifs.createChannels(this)
         ForumWorker.schedule(this)
         Push.refresh(this)
+        Updates.schedule(this)
+        Thread { Photos.cleanup(this) }.start()
     }
 }

@@ -28,6 +28,12 @@ class ForumWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             try {
                 val report = ForumChecker(ctx).check()
                 if (manual) Notifs.test(ctx, report)
+                if (PnrWidget.hasWidgets(ctx)) {
+                    try {
+                        PnrWidget.refreshPosts(ctx)
+                    } catch (_: Exception) {
+                    }
+                }
             } catch (e: Exception) {
                 if (manual) Notifs.testError(ctx, e)
             }

@@ -49,6 +49,8 @@ object Prefs {
     fun long(c: Context, key: String): Long = sp(c).getLong(key, 0L)
     fun setLong(c: Context, key: String, v: Long) = sp(c).edit().putLong(key, v).apply()
 
+    fun bool(c: Context, key: String, def: Boolean): Boolean = sp(c).getBoolean(key, def)
+
     fun flag(c: Context, key: String): Boolean = sp(c).getBoolean(key, false)
     fun setFlag(c: Context, key: String) = sp(c).edit().putBoolean(key, true).apply()
     fun int(c: Context, key: String): Int = sp(c).getInt(key, 0)

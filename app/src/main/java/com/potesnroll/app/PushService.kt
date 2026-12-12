@@ -26,17 +26,21 @@ class PushService : FirebaseMessagingService() {
                 val seen = Prefs.list(ctx, "seen_alerts")
                 if (id in seen) return
                 Prefs.putList(ctx, "seen_alerts", seen + id)
+                Badge.bump(ctx, alerts = 1)
                 Notifs.alert(
-                    ctx, ForumChecker.Alert(id, d["text"] ?: "Nouvelle alerte", d["url"] ?: Forum.INDEX)
+                    ctx, ForumChecker.Alert(id, d["text"] ?: "Nouvelle alerte", d["url"] ?: Forum.INDEX),
+                    topic = d["topic"]
                 )
             }
             "pm" -> {
                 if (!Prefs.notifPm(ctx)) return
                 // La vérification périodique ne renotifiera pas ce MP
                 Prefs.setInt(ctx, "last_pm_count", Prefs.int(ctx, "last_pm_count") + 1)
+                Badge.bump(ctx, pms = 1)
                 Notifs.pushPm(
                     ctx, d["id"] ?: "0", d["title"], d["text"] ?: "",
-                    d["url"] ?: (Forum.INDEX + "?action=pm")
+                    d["url"] ?: (Forum.INDEX + "?action=pm"),
+                    fromId = d["from_id"], fromName = d["from_name"]
                 )
             }
         }

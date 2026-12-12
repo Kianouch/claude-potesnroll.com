@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -48,6 +49,12 @@ import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        const val ACTION_UPDATE = "com.potesnroll.app.UPDATE"
+    }
+
+    private var pendingInstall: Updates.Release? = null
+
     private lateinit var webView: WebView
     private lateinit var swipe: SwipeRefreshLayout
     private lateinit var progress: LinearProgressIndicator
@@ -81,9 +88,19 @@ class MainActivity : AppCompatActivity() {
                     else -> null
                 }
             }
-            cb.onReceiveValue(uris)
             cameraUri = null
             cameraFile = null
+            val picked = uris
+            if (picked != null && picked.isNotEmpty() && Photos.enabled(this)) {
+                // Réduction des photos hors du fil principal, puis remise au formulaire du forum
+                Toast.makeText(this, "Préparation des photos…", Toast.LENGTH_SHORT).show()
+                Thread {
+                    val done = Photos.process(applicationContext, picked)
+                    runOnUiThread { cb.onReceiveValue(done) }
+                }.start()
+            } else {
+                cb.onReceiveValue(picked)
+            }
         }
 
     private val notifPermission =
@@ -188,6 +205,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         askNotificationPermission()
+
+        if (intent?.action == ACTION_UPDATE) checkUpdate(manual = true) else checkUpdate(manual = false)
     }
 
     private fun insetsController() = WindowCompat.getInsetsController(window, window.decorView)
@@ -361,6 +380,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.action == ACTION_UPDATE) {
+            checkUpdate(manual = true); return
+        }
         intentUrl(intent)?.let { webView.loadUrl(it) }
     }
 
@@ -369,6 +391,13 @@ class MainActivity : AppCompatActivity() {
         webView.onResume()
         webView.settings.textZoom = Prefs.textZoom(this)
         swipe.isEnabled = Prefs.pullToRefresh(this)
+        // Retour des réglages Android après avoir autorisé l'installation
+        pendingInstall?.let { rel ->
+            if (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()) {
+                pendingInstall = null
+                downloadAndInstall(rel)
+            }
+        }
     }
 
     override fun onPause() {
@@ -415,6 +444,98 @@ class MainActivity : AppCompatActivity() {
                 ThemeHelper.apply(values[which])
             }
             .show()
+    }
+
+    // ---------- Mises à jour ----------
+
+    /** Au démarrage (au plus toutes les 6 h) ou sur demande (notification, réglages). */
+    private fun checkUpdate(manual: Boolean) {
+        if (!manual) {
+            if (!Updates.autoEnabled(this)) return
+            if (System.currentTimeMillis() - Prefs.long(this, "update_checked") < 6 * 3600 * 1000L) return
+        }
+        Thread {
+            val rel = try {
+                Updates.check(applicationContext, notify = false)
+            } catch (_: Exception) {
+                null
+            }
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                when {
+                    rel != null && (manual || Prefs.string(this, "update_dismissed") != rel.version) ->
+                        showUpdateDialog(rel)
+                    manual -> Toast.makeText(
+                        this, "Tu as la dernière version (${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun showUpdateDialog(rel: Updates.Release) {
+        val notes = rel.notes.lines()
+            .filterNot { it.startsWith("#") }
+            .joinToString("\n") { it.replace("**", "").replace(Regex("^- "), "• ") }
+            .trim().ifEmpty { "Nouvelle version disponible." }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Potes'n'Roll ${rel.version}")
+            .setMessage("Tu as la ${BuildConfig.VERSION_NAME}.\n\n$notes")
+            .setPositiveButton("Installer") { _, _ -> startInstall(rel) }
+            .setNegativeButton("Plus tard") { _, _ -> Prefs.setString(this, "update_dismissed", rel.version) }
+            .show()
+    }
+
+    private fun startInstall(rel: Updates.Release) {
+        if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Autorisation nécessaire")
+                .setMessage("Android doit autoriser Potes'n'Roll à installer ses mises à jour. Active « Autoriser cette source », puis reviens dans l'appli.")
+                .setPositiveButton("Ouvrir le réglage") { _, _ ->
+                    pendingInstall = rel
+                    try {
+                        startActivity(
+                            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                        )
+                    } catch (_: Exception) {
+                        pendingInstall = null
+                        Toast.makeText(this, "Réglage introuvable sur ce téléphone", Toast.LENGTH_LONG).show()
+                    }
+                }
+                .setNegativeButton("Annuler", null)
+                .show()
+            return
+        }
+        downloadAndInstall(rel)
+    }
+
+    private fun downloadAndInstall(rel: Updates.Release) {
+        val bar = LinearProgressIndicator(this).apply {
+            isIndeterminate = false
+            max = 100
+            setPadding(48, 32, 48, 0)
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Téléchargement de la ${rel.version}…")
+            .setView(bar)
+            .setCancelable(false)
+            .show()
+        Thread {
+            try {
+                val file = Updates.download(applicationContext, rel) { pct ->
+                    runOnUiThread { bar.setProgressCompat(pct, true) }
+                }
+                runOnUiThread {
+                    dialog.dismiss()
+                    startActivity(Updates.installIntent(this, file))
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    dialog.dismiss()
+                    Toast.makeText(this, "Téléchargement impossible : ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
     }
 
     private fun share() {

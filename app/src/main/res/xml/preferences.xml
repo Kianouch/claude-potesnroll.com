@@ -29,6 +29,22 @@
             app:defaultValue="true" />
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="Photos">
+        <SwitchPreferenceCompat
+            app:key="photo_compress"
+            app:title="Réduire les photos avant l'envoi"
+            app:summary="Plus rapide, et évite la limite de taille des pièces jointes du forum"
+            app:defaultValue="true" />
+        <ListPreference
+            app:key="photo_max"
+            app:dependency="photo_compress"
+            app:title="Taille maximale"
+            app:defaultValue="2048"
+            app:entries="@array/photo_entries"
+            app:entryValues="@array/photo_values"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="Notifications">
         <SwitchPreferenceCompat
             app:key="notif_enabled"
@@ -75,6 +91,17 @@
             app:key="notif_system"
             app:title="Réglages Android des notifications"
             app:summary="Sons, vibration, priorité par catégorie" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Mises à jour">
+        <SwitchPreferenceCompat
+            app:key="update_auto"
+            app:title="Vérifier automatiquement"
+            app:summary="Une fois par jour, avec une notification quand une nouvelle version sort"
+            app:defaultValue="true" />
+        <Preference
+            app:key="update_check"
+            app:title="Rechercher une mise à jour" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="À propos">
