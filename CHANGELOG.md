@@ -3,11 +3,18 @@
 Toutes les versions de l'appli Android Potes'n'Roll.
 Le numéro de version publié est celui de `version.txt`.
 
-## [À venir] 0.2.0
+## [À venir] 0.3.0
 
-- **Push instantané** (Firebase) : alertes et MP arrivent en quelques secondes, via le service `pnr-push` sur SuperNAS. *Code prêt, en attente de `google-services.json`.*
-- Réglages : statut du push et bouton pour relancer l'enregistrement.
-- Prévu : vérification automatique des mises à jour de l'appli.
+- **Push instantané** (Firebase) : alertes et MP en quelques secondes via le service `pnr-push` sur SuperNAS. *Code prêt, en attente de `google-services.json`.*
+
+## [0.2.0] - 2026-12-12
+
+- **Mises à jour automatiques** : l'appli vérifie chaque jour s'il existe une nouvelle version, prévient par une notification, puis la télécharge et l'installe en un appui. *Cette version est la dernière à installer à la main.*
+- **Photos réduites avant l'envoi** : redimensionnées en JPEG (2048 px par défaut, réglable), orientation corrigée. Plus rapide, et fini la limite de taille des pièces jointes. Les GIF et les autres fichiers ne sont pas modifiés.
+- **Répondre depuis la notification** : bouton « Répondre » sur les réponses, citations et mentions, et sur les MP, avec saisie directe dans la notification. *Disponible avec le push instantané.*
+- **Pastille de non-lus** sur l'icône (alertes + MP).
+- **Widget d'écran d'accueil** : compteurs d'alertes et de MP, et les 5 derniers messages du forum.
+- Réglages : sections « Photos » et « Mises à jour ».
 
 ## [0.1.0] - 2026-12-09
 

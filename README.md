@@ -8,7 +8,8 @@ Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
 | Version | Date | Principaux changements |
 |---|---|---|
-| 0.2.0 | à venir | Push instantané (Firebase), mises à jour automatiques de l'appli |
+| 0.3.0 | à venir | Push instantané (Firebase) |
+| 0.2.0 | 12/12/2026 | Mises à jour automatiques, photos réduites, réponse depuis la notification, pastille et widget |
 | 0.1.0 | 09/12/2026 | Première version : forum, mode jour/nuit, notifications, raccourcis |
 
 Détail complet : [CHANGELOG.md](CHANGELOG.md)
@@ -23,7 +24,11 @@ Détail complet : [CHANGELOG.md](CHANGELOG.md)
 - Vidéos YouTube en plein écran
 - Raccourcis (appui long sur l'icône) : Non lus, Réponses, MP, Alertes
 - Les liens potesnroll.com reçus ailleurs s'ouvrent dans l'appli
-- Réglages : taille du texte, page d'ouverture, fréquence des notifications
+- **Mises à jour automatiques** de l'appli (vérification quotidienne, installation en un appui)
+- **Photos réduites** avant l'envoi (taille réglable)
+- **Répondre depuis la notification** (alertes de sujet et MP, avec le push)
+- **Pastille de non-lus** et **widget** d'écran d'accueil (compteurs + derniers messages)
+- Réglages : taille du texte, page d'ouverture, fréquence des notifications, photos, mises à jour
 
 ## Comment marchent les notifications
 
