@@ -73,12 +73,19 @@ jobs:
           name: PotesnRoll-${{ env.VERSION_NAME }}
           path: out/*.apk
 
+      - name: Notes de version (CHANGELOG.md)
+        if: env.PUBLISH == 'true'
+        run: |
+          awk -v v="## [$VERSION_NAME]" 'index($0, v)==1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > release-notes.md
+          [ -s release-notes.md ] || echo "Voir CHANGELOG.md" > release-notes.md
+          cat release-notes.md
+
       - name: Publier la release
         if: env.PUBLISH == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release-notes.md
           tag_name: v${{ env.VERSION_NAME }}
           name: Potes'n'Roll ${{ env.VERSION_NAME }}
           target_commitish: ${{ github.sha }}
           files: out/*.apk
-          generate_release_notes: true

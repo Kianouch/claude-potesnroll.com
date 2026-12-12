@@ -2,6 +2,17 @@
 
 Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
+**📥 Télécharger : [dernière version](https://github.com/Kianouch/claude-potesnroll.com/releases/latest)** (fichier `.apk`, autoriser l'installation depuis une source inconnue)
+
+## Nouveautés
+
+| Version | Date | Principaux changements |
+|---|---|---|
+| 0.2.0 | à venir | Push instantané (Firebase), mises à jour automatiques de l'appli |
+| 0.1.0 | 09/12/2026 | Première version : forum, mode jour/nuit, notifications, raccourcis |
+
+Détail complet : [CHANGELOG.md](CHANGELOG.md)
+
 ## Fonctions
 
 - Le forum dans l'appli, avec le thème SMF actuel
