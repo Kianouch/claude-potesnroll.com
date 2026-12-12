@@ -2,7 +2,10 @@
 
 Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
-**📥 Télécharger : [dernière version](https://github.com/Kianouch/claude-potesnroll.com/releases/latest)** (fichier `.apk`, autoriser l'installation depuis une source inconnue)
+**📥 Télécharger : [dernière version](https://github.com/Kianouch/claude-potesnroll.com/releases/latest)** (fichier `.apk`, Android 8 minimum)
+
+**📲 Première installation ? Suis le guide pas à pas : [Installer l'appli sur ton téléphone](docs/INSTALLATION.md)**
+(ce qu'il faut autoriser pour une appli hors Play Store, Play Protect, batterie, mises à jour)
 
 ## Nouveautés
 
