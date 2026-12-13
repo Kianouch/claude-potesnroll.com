@@ -3,6 +3,10 @@
 Toutes les versions de l'appli Android Potes'n'Roll.
 Le numéro de version publié est celui de `version.txt`.
 
+## [0.5.0] - 2026-12-13
+
+- Version stabilisée de la nouvelle interface. Aucun changement visible depuis la 0.4.0.
+
 ## [0.4.0] - 2026-12-13
 
 Refonte complète de l'interface.
