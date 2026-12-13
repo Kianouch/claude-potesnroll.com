@@ -117,7 +117,6 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.preferences, rootKey)
             pref("update_check")?.apply {
-                isVisible = Updates.available
                 summary = "Version installée : ${BuildConfig.VERSION_NAME}"
                 setOnPreferenceClickListener {
                     startActivity(
@@ -147,8 +146,6 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.preferences_advanced, rootKey)
             pref("version")?.summary = BuildConfig.VERSION_NAME
-            pref("update_auto")?.isVisible = Updates.available
-            pref("changelog")?.isVisible = Updates.available
             pref("push_status")?.setOnPreferenceClickListener {
                 Push.refresh(requireContext(), force = true)
                 Toast.makeText(requireContext(), "Enregistrement push relancé…", Toast.LENGTH_SHORT).show()

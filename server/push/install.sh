@@ -1,14 +1,9 @@
 #!/bin/bash
-# Installe le service push de l'appli Android sur le serveur du forum SMF (Debian/Ubuntu, MySQL/MariaDB).
+# Installe le service push de l'appli Potes'n'Roll sur SuperNAS.
 # Usage : bash install.sh [dossier_du_forum]
 set -euo pipefail
 
-# Dossier du forum : en argument, ou celui de l'installation précédente
-BOARDDIR="${1:-}"
-if [ -z "$BOARDDIR" ] && [ -f /etc/pnr-push/pnr-push.env ]; then
-  BOARDDIR="$(grep -oP '^BOARDDIR=\K.*' /etc/pnr-push/pnr-push.env || true)"
-fi
-[ -n "$BOARDDIR" ] || { echo "Usage : bash install.sh /chemin/du/forum   (le dossier qui contient Settings.php)"; exit 1; }
+BOARDDIR="${1:-/opt/sites/potesnroll.com/www}"
 SRC="$(cd "$(dirname "$0")" && pwd)"
 CONF=/etc/pnr-push
 SA="$CONF/service-account.json"
@@ -60,7 +55,7 @@ chmod 755 /usr/local/bin/pnr-push
 echo "==> Service systemd"
 cat > /etc/systemd/system/pnr-push.service <<EOF
 [Unit]
-Description=Notifications push de l'appli Android du forum (pnr-push)
+Description=Potes'n'Roll - notifications push Android
 After=network-online.target mariadb.service mysql.service
 Wants=network-online.target
 

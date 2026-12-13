@@ -13,18 +13,11 @@ from playwright.sync_api import sync_playwright
 
 from render_mock import ASSETS, css
 
-def config(key):
-    for line in open(os.path.join(os.path.dirname(ASSETS), "../../../forum.properties"), encoding="utf-8"):
-        if line.startswith(key + "="):
-            return line.split("=", 1)[1].strip()
-    return ""
-
-
-BASE = config("forum_url").rstrip("/") + "/"
+BASE = "https://www.potesnroll.com/"
 PAGES = [("accueil", "index.php"), ("connexion", "index.php?action=login"),
          ("recherche", "index.php?action=search"), ("aide", "index.php?action=help")]
 UA = ("Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) "
-      "Chrome/131.0.0.0 Mobile Safari/537.36 SMFApp/ci")
+      "Chrome/131.0.0.0 Mobile Safari/537.36 PotesnRollApp/ci")
 
 
 def main():

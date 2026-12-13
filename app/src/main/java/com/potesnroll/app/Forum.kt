@@ -5,9 +5,9 @@ import android.webkit.WebSettings
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 
-/** Adresses du forum SMF (l'adresse de base vient de forum.properties). */
+/** Adresses du forum SMF. */
 object Forum {
-    const val BASE = BuildConfig.FORUM_URL
+    const val BASE = "https://www.potesnroll.com/"
     const val INDEX = BASE + "index.php"
     const val UNREAD = "$INDEX?action=unread"
     const val REPLIES = "$INDEX?action=unreadreplies"
@@ -16,15 +16,14 @@ object Forum {
     const val PROFILE = "$INDEX?action=profile"
     const val LOGIN = "$INDEX?action=login"
     const val SEARCH = "$INDEX?action=search"
-    const val CHANGELOG = "https://github.com/" + BuildConfig.GITHUB_REPO + "/blob/main/CHANGELOG.md"
+    const val CHANGELOG = "https://github.com/Kianouch/potesnroll.com-Android/blob/main/CHANGELOG.md"
 
     fun url(path: String): String = if (path.startsWith("http")) path else BASE + path.trimStart('/')
 
-    /** Domaines du forum (forum.properties : forum_url et extra_hosts). */
-    val HOSTS: Set<String> = BuildConfig.FORUM_HOSTS.split(',').map { it.trim().lowercase() }
-        .filter { it.isNotEmpty() }.toSet()
-
-    fun isForumHost(host: String?): Boolean = host?.lowercase() in HOSTS
+    fun isForumHost(host: String?): Boolean {
+        val h = host?.lowercase() ?: return false
+        return h == "potesnroll.com" || h.endsWith(".potesnroll.com")
+    }
 }
 
 /** Réglages de l'appli (écran Réglages + état interne des notifications). */
@@ -45,7 +44,7 @@ object Prefs {
 
     /** Même User-Agent que la WebView, pour ne pas casser la session SMF. */
     fun userAgent(c: Context): String =
-        sp(c).getString("ua", null) ?: (WebSettings.getDefaultUserAgent(c) + " " + BuildConfig.UA_TAG)
+        sp(c).getString("ua", null) ?: (WebSettings.getDefaultUserAgent(c) + " PotesnRollApp")
     fun setUserAgent(c: Context, ua: String) = sp(c).edit().putString("ua", ua).apply()
 
     fun list(c: Context, key: String): List<String> =

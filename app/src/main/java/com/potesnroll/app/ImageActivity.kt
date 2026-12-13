@@ -79,7 +79,7 @@ class ImageActivity : AppCompatActivity() {
     private fun save(url: String) {
         try {
             val attach = Regex("attach=(\\d+)").find(url)?.groupValues?.get(1)
-            var name = if (attach != null) "${BuildConfig.APK_NAME.lowercase()}-$attach.jpg" else URLUtil.guessFileName(url, null, null)
+            var name = if (attach != null) "potesnroll-$attach.jpg" else URLUtil.guessFileName(url, null, null)
             if (name.endsWith(".bin")) name = name.removeSuffix(".bin") + ".jpg"
             val req = DownloadManager.Request(Uri.parse(url)).apply {
                 CookieManager.getInstance().getCookie(url)?.let { addRequestHeader("Cookie", it) }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Un seul thème : les couleurs changent entre values/ et values-night/ -->
-    <style name="Theme.App" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.PotesnRoll" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/on_accent</item>
         <item name="colorPrimaryContainer">@color/indicator</item>
@@ -33,14 +33,14 @@
     </style>
 
     <!-- Écran de démarrage -->
-    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+    <style name="Theme.PotesnRoll.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/brand</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="postSplashScreenTheme">@style/Theme.App</item>
+        <item name="postSplashScreenTheme">@style/Theme.PotesnRoll</item>
     </style>
 
     <!-- Visionneuse d'images : toujours sombre -->
-    <style name="Theme.App.Viewer" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.PotesnRoll.Viewer" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

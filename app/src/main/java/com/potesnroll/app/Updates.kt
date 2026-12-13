@@ -21,15 +21,12 @@ import java.util.concurrent.TimeUnit
 
 /** Mises à jour de l'appli depuis les releases GitHub du dépôt. */
 object Updates {
-    private const val API = "https://api.github.com/repos/" + BuildConfig.GITHUB_REPO + "/releases/latest"
+    private const val API = "https://api.github.com/repos/Kianouch/potesnroll.com-Android/releases/latest"
     private const val UNIQUE = "update-check"
 
     data class Release(val version: String, val notes: String, val apkUrl: String)
 
-    /** Faux si forum.properties ne donne pas de dépôt GitHub : pas de mises à jour intégrées. */
-    val available: Boolean get() = BuildConfig.GITHUB_REPO.isNotBlank()
-
-    fun autoEnabled(ctx: Context) = available && Prefs.bool(ctx, "update_auto", true)
+    fun autoEnabled(ctx: Context) = Prefs.bool(ctx, "update_auto", true)
 
     fun schedule(ctx: Context) {
         val wm = WorkManager.getInstance(ctx)
@@ -47,11 +44,10 @@ object Updates {
             connectTimeout = 15_000
             readTimeout = 30_000
             instanceFollowRedirects = false
-            setRequestProperty("User-Agent", "${BuildConfig.UA_TAG}/${BuildConfig.VERSION_NAME}")
+            setRequestProperty("User-Agent", "PotesnRollApp/${BuildConfig.VERSION_NAME}")
         }
 
     fun fetchLatest(): Release? {
-        if (!available) return null
         // Suit les redirections (ex. dépôt renommé sur GitHub)
         var url = API
         var c: HttpURLConnection
@@ -112,7 +108,7 @@ object Updates {
     fun download(ctx: Context, rel: Release, progress: (Int) -> Unit): File {
         val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val file = File(dir, "${BuildConfig.APK_NAME}-${rel.version}.apk")
+        val file = File(dir, "PotesnRoll-${rel.version}.apk")
         var url = rel.apkUrl
         var c: HttpURLConnection
         var hops = 0

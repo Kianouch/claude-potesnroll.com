@@ -104,8 +104,8 @@ class OnboardingActivity : AppCompatActivity() {
 
         when (steps[index]) {
             Step.WELCOME -> {
-                title.text = "Bienvenue sur ${getString(R.string.app_name)}"
-                text.text = BuildConfig.TAGLINE + "\n\n" +
+                title.text = "Bienvenue sur Potes'n'Roll"
+                text.text = "Le forum des potes, dans ta poche.\n\n" +
                     "Connecte-toi avec ton compte du forum : l'appli te garde connecté pour t'envoyer tes notifications."
                 primary.text = if (steps.size > 1) "Commencer" else "C'est parti"
                 primary.setOnClickListener { next() }
@@ -124,7 +124,7 @@ class OnboardingActivity : AppCompatActivity() {
             Step.BATTERY -> {
                 title.text = "Des notifications à l'heure"
                 text.text = "Certains téléphones (Samsung, Xiaomi…) endorment les applis pour économiser la batterie. " +
-                    "Autorise ${getString(R.string.app_name)} à rester éveillée pour recevoir tes notifications sans retard."
+                    "Autorise Potes'n'Roll à rester éveillée pour recevoir tes notifications sans retard."
                 primary.text = "Autoriser"
                 primary.setOnClickListener {
                     try {

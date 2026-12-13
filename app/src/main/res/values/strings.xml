@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name vient de forum.properties -->
+    <string name="app_name">Potes\'n\'Roll</string>
     <string name="settings">Réglages</string>
     <string name="settings_advanced">Réglages avancés</string>
 

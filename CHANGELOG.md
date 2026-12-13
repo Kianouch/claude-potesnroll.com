@@ -3,10 +3,6 @@
 Toutes les versions de l'appli Android Potes'n'Roll.
 Le numéro de version publié est celui de `version.txt`.
 
-## [0.4.1] - 2026-12-13
-
-- Aucun changement visible : l'appli devient adaptable à n'importe quel forum SMF 2.1. Toute la configuration propre au forum est dans `forum.properties` (voir `docs/ADAPTER.md`).
-
 ## [0.4.0] - 2026-12-13
 
 Refonte complète de l'interface.
@@ -21,7 +17,7 @@ Refonte complète de l'interface.
 - **Premier lancement guidé** : bienvenue, notifications, batterie.
 - Nouvelle page « Forum injoignable » avec un bouton Réessayer.
 - **Appli plus de deux fois plus légère** : 2,5 Mo au lieu de 6 Mo.
-- Serveur : `pnr-push` envoie l'extrait des messages (à mettre à jour sur le serveur du forum).
+- Serveur : `pnr-push` envoie l'extrait des messages (à mettre à jour sur SuperNAS).
 
 ## [0.3.3] - 2026-12-12
 
@@ -37,7 +33,7 @@ Refonte complète de l'interface.
 
 ## [0.3.0] - 2026-12-12
 
-- **Push instantané** (Firebase) : alertes et MP arrivent en quelques secondes, via le service `pnr-push` sur le serveur du forum. La vérification toutes les 15 min reste en secours, sans doublons.
+- **Push instantané** (Firebase) : alertes et MP arrivent en quelques secondes, via le service `pnr-push` sur SuperNAS. La vérification toutes les 15 min reste en secours, sans doublons.
 - Le bouton **« Répondre »** apparaît sur les notifications de réponses, citations, mentions et MP.
 - Réglages : statut du push (appuyer pour relancer l'enregistrement).
 

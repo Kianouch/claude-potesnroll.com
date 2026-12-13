@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-pnr-push : notifications push instantanées pour l'appli Android d'un forum SMF 2.1.
+pnr-push : notifications push instantanées pour l'appli Android Potes'n'Roll.
 
 Surveille la base SMF (alertes et messages privés) toutes les quelques secondes
 et envoie chaque nouveauté au téléphone du membre via Firebase Cloud Messaging.
@@ -23,7 +23,7 @@ import pymysql.cursors
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2 import service_account
 
-BOARDDIR = os.environ.get("BOARDDIR", ".")
+BOARDDIR = os.environ.get("BOARDDIR", "/opt/sites/potesnroll.com/www")
 SA_FILE = os.environ.get("SERVICE_ACCOUNT", "/etc/pnr-push/service-account.json")
 STATE_DIR = os.environ.get("STATE_DIRECTORY", "/var/lib/pnr-push")
 STATE_FILE = os.path.join(STATE_DIR, "state.json")
@@ -309,9 +309,7 @@ def find_member(c, p, who):
 def main():
     s = read_settings(os.path.join(BOARDDIR, "Settings.php"))
     p = s.get("db_prefix", "smf_")
-    board = (s.get("boardurl") or "").rstrip("/")
-    if not board:
-        sys.exit("boardurl introuvable dans %s/Settings.php (variable BOARDDIR)" % BOARDDIR)
+    board = (s.get("boardurl") or "https://www.potesnroll.com").rstrip("/")
     db = connect(s)
     ensure_table(db, p)
 

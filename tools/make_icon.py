@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Génère l'icône de l'appli (médiator avec les lettres « icon_letters » de forum.properties,
-aux couleurs color_accent / color_brand) en VectorDrawable :
+Génère l'icône de l'appli (médiator orange « P'n'R » sur fond bleu nuit) en VectorDrawable :
   drawable/ic_launcher_foreground.xml, drawable/ic_launcher_monochrome.xml,
   drawable/ic_stat_pnr.xml (notifications), drawable/ic_pick.xml (logo dans l'appli)
 Les lettres viennent de DejaVu Sans Bold (licence libre), converties en tracés.
@@ -16,20 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "app/src/main/res/drawable")
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-# Couleurs : références aux couleurs de forum.properties (générées par Gradle)
-NAVY = "@color/brand"
-ORANGE = "@color/brand_accent"
-
-
-def config():
-    """Lit forum.properties (clé=valeur)."""
-    out = {}
-    for line in open(os.path.join(ROOT, "forum.properties"), encoding="utf-8"):
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            out[k.strip()] = v.strip()
-    return out
+NAVY = "#16202C"
+ORANGE = "#F28C28"
 
 # Médiator (triangle arrondi pointe en bas), dans un repère 108x108
 PICK = ("M54,22 C66,22 76,25 80,31 C84,37 82,46 77,56 C71,68 62,82 57.5,86.5 "
@@ -73,13 +60,7 @@ def group(body, scale, pivot=54):
 
 
 def main():
-    text = config().get("icon_letters", "")[:5]
-    if not text:
-        print("icon_letters vide : icône du dépôt conservée")
-        return
-    # Corps réduit si les lettres sont larges, pour tenir dans le médiator
-    size = min(15.5, 15.5 * 5.2 / max(len(text), 1) * (1.25 if len(text) <= 2 else 1))
-    letters = text_path(text, size, 54, 45 + size * 0.36, tracking=0.2)
+    letters = text_path("P'n'R", 15.5, 54, 50.5, tracking=0.2)
     dots = " ".join("M%s,45 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0 Z" % x for x in (37.3, 49.8, 62.3))
     even = '\n        android:fillType="evenOdd"'
 
