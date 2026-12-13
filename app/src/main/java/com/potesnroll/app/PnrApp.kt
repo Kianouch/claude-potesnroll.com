@@ -10,7 +10,7 @@ class PnrApp : Application() {
         ForumWorker.schedule(this)
         Push.refresh(this)
         Updates.schedule(this)
-        // La 0.4.1 créait ses raccourcis par le code : on les retire, ceux du manifeste suffisent
+        // Seuls les raccourcis du manifeste sont utilisés
         try {
             androidx.core.content.pm.ShortcutManagerCompat.removeAllDynamicShortcuts(this)
         } catch (_: Exception) {
