@@ -798,6 +798,7 @@ class MainActivity : AppCompatActivity() {
 
         fun showBoards(list: List<Pair<String, String>>) {
             boards.removeAllViews()
+            label.isVisible = list.isNotEmpty()
             if (list.isEmpty()) {
                 row(boards, R.drawable.ic_person, "Connecte-toi au forum pour partager") { webView.loadUrl(Forum.LOGIN) }
             } else {
@@ -815,9 +816,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val known = Boards.cached(this)
-        if (known.isNotEmpty()) {
+        if (!member) {
+            showBoards(emptyList())
+        } else if (known.isNotEmpty()) {
             showBoards(known)
         } else {
+            label.isVisible = false
             row(boards, R.drawable.ic_refresh, "Chargement des sections…", null)
             Thread {
                 val list = try {
@@ -828,8 +832,6 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread { if (dialog.isShowing) showBoards(list) }
             }.start()
         }
-        label.isVisible = true
-
         dialog.setContentView(v)
         dialog.show()
     }

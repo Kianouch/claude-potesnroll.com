@@ -8,8 +8,16 @@ import time
 
 
 def nodes():
-    out = subprocess.run(["adb", "exec-out", "uiautomator", "dump", "/dev/tty"],
-                         capture_output=True, text=True, timeout=60).stdout
+    run = subprocess.run(["adb", "exec-out", "uiautomator", "dump", "/dev/tty"],
+                         capture_output=True, text=True, timeout=60)
+    out = run.stdout
+    if "<node" not in out:
+        # Secours : passer par un fichier, et dire pourquoi la lecture de l'écran a échoué
+        print("uiautomator :", (out + run.stderr).strip()[:200], file=sys.stderr)
+        subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui.xml"],
+                       capture_output=True, text=True, timeout=60)
+        out = subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui.xml"],
+                             capture_output=True, text=True, timeout=60).stdout
     for m in re.finditer(r"<node [^>]*>", out):
         node = m.group(0)
         b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
