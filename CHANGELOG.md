@@ -3,6 +3,13 @@
 Toutes les versions de l'appli Android Potes'n'Roll.
 Le numéro de version publié est celui de `version.txt`.
 
+## [0.6.0] - 2026-12-13
+
+- **Partager vers le forum** : depuis la galerie, YouTube ou n'importe quelle appli, choisis Potes'n'Roll dans « Partager ». L'appli propose de répondre dans le dernier sujet lu ou d'ouvrir un nouveau sujet dans une section, avec le texte déjà en place et les photos prêtes à joindre.
+- **Brouillons** : ce que tu tapes est gardé sur le téléphone. Si tu quittes l'appli ou perds le réseau, le texte revient à la réouverture du sujet.
+- **Suivre un sujet ou une section** : le réglage de suivi du forum est dans Plus, quand tu es sur un sujet ou une section, avec un accès à tes sujets suivis.
+- **Reprendre où tu en étais** : si tu reviens dans les 2 heures, l'appli rouvre la page que tu lisais, au même endroit (désactivable dans les réglages avancés).
+
 ## [0.5.0] - 2026-12-13
 
 - Version stabilisée de la nouvelle interface. Aucun changement visible depuis la 0.4.0.

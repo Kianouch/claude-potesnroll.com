@@ -38,6 +38,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -62,6 +63,13 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val ACTION_UPDATE = "com.potesnroll.app.UPDATE"
         private const val IMAGE_SCHEME = "pnrapp"
+        private const val RESUME_WINDOW = 2 * 3600 * 1000L
+        private const val SHARE_WINDOW = 10 * 60 * 1000L
+    }
+
+    /** Contenu reçu d'une autre appli par « Partager ». */
+    private class Shared(val text: String, val subject: String, val files: Array<Uri>) {
+        val time = System.currentTimeMillis()
     }
 
     private lateinit var root: View
@@ -87,6 +95,12 @@ class MainActivity : AppCompatActivity() {
     private var cameraFile: File? = null
     private var cameraUri: Uri? = null
     private var pendingInstall: Updates.Release? = null
+
+    /** Texte partagé à glisser dans le prochain formulaire de message, et fichiers à y joindre. */
+    private var pendingText: Shared? = null
+    private var pendingFiles: Array<Uri>? = null
+    private var restoreScroll = 0
+    private lateinit var shareBar: View
 
     private val fileChooser =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -183,6 +197,12 @@ class MainActivity : AppCompatActivity() {
         offline = findViewById(R.id.offline)
         fullscreen = findViewById(R.id.fullscreen)
         nav = findViewById(R.id.nav)
+        shareBar = findViewById(R.id.share_bar)
+        findViewById<View>(R.id.share_bar_cancel).setOnClickListener {
+            pendingFiles = null
+            pendingText = null
+            updateShareBar()
+        }
 
         setupInsets()
         setupNav()
@@ -212,8 +232,9 @@ class MainActivity : AppCompatActivity() {
         })
 
         val restored = savedInstanceState != null && webView.restoreState(savedInstanceState) != null
+        val sharing = savedInstanceState == null && handleShare(intent)
         if (!restored) {
-            webView.loadUrl(intentUrl(intent) ?: Forum.url(Prefs.startPage(this)))
+            webView.loadUrl(intentUrl(intent) ?: (if (sharing) null else resumeUrl()) ?: Forum.url(Prefs.startPage(this)))
         }
 
         if (firstLaunch) {
@@ -239,6 +260,7 @@ class MainActivity : AppCompatActivity() {
             val typing = insets.isVisible(WindowInsetsCompat.Type.ime())
             // Clavier ouvert ou vidéo plein écran : la barre d'onglets laisse la place
             nav.isVisible = !typing && customView == null
+            if (typing) shareBar.isVisible = false else updateShareBar()
             nav.setPadding(0, 0, 0, bars.bottom)
             v.setPadding(bars.left, bars.top, bars.right, if (typing) ime.bottom else 0)
             WindowInsetsCompat.CONSUMED
@@ -366,6 +388,21 @@ class MainActivity : AppCompatActivity() {
         if (seen.none { it.contains("action=search") }) {
             row(forum, R.drawable.ic_search, "Rechercher") { go(Forum.SEARCH) }
         }
+        if (state.loggedIn) {
+            // Le bouton « Notifier » de SMF, à portée de pouce : suivre ou non ce sujet / cette section
+            if (state.notifyOptions.isNotEmpty()) {
+                val what = if (state.notifyBoard) "cette section" else "ce sujet"
+                row(forum, R.drawable.ic_bell, "Suivre $what : ${state.notifyLabel.ifEmpty { "choisir" }}") {
+                    MaterialAlertDialogBuilder(this)
+                        .setTitle(if (state.notifyBoard) "Suivi de la section" else "Suivi du sujet")
+                        .setItems(state.notifyOptions.map { it.title }.toTypedArray()) { _, i ->
+                            go(state.notifyOptions[i].url)
+                        }
+                        .show()
+                }
+            }
+            row(forum, R.drawable.ic_bell, "Mes sujets suivis et notifications") { go(Forum.NOTIFICATIONS) }
+        }
 
         val group = v.findViewById<MaterialButtonToggleGroup>(R.id.sheet_theme)
         group.check(
@@ -457,6 +494,12 @@ class MainActivity : AppCompatActivity() {
                 firstPaint = true
                 applySkinFallback(url)
                 tabFor(url)?.let { selectTab(it) }
+                fillShared(url)
+                if (restoreScroll > 0 && !hadError) {
+                    val y = restoreScroll
+                    restoreScroll = 0
+                    view.postDelayed({ if (view.scrollY == 0) view.scrollTo(0, y) }, 350)
+                }
                 CookieManager.getInstance().flush()
                 if (!hadError && Forum.isForumHost(Uri.parse(url ?: "").host)) readPageState()
             }
@@ -500,6 +543,11 @@ class MainActivity : AppCompatActivity() {
             val s = Skin.parseState(raw) ?: return@evaluateJavascript
             if (!s.smf || isFinishing) return@evaluateJavascript
             state = s
+            Boards.save(this, s.boards)
+            if (s.topicId.isNotEmpty()) {
+                Prefs.setString(this, "last_topic_id", s.topicId)
+                Prefs.setString(this, "last_topic_title", s.topicTitle)
+            }
             Badge.set(applicationContext, s.alerts, s.pms)
             updateBadges(s.alerts, s.pms)
             // Le compteur de la page fait foi : évite une notification en double au prochain contrôle
@@ -575,6 +623,13 @@ class MainActivity : AppCompatActivity() {
         callback: ValueCallback<Array<Uri>>,
         params: WebChromeClient.FileChooserParams
     ): Boolean {
+        // Photos reçues par « Partager » : elles sont jointes directement, sans passer par la galerie
+        pendingFiles?.takeIf { it.isNotEmpty() }?.let { files ->
+            pendingFiles = null
+            updateShareBar()
+            callback.onReceiveValue(files)
+            return true
+        }
         filePathCallback?.onReceiveValue(null)
         filePathCallback = callback
 
@@ -653,7 +708,160 @@ class MainActivity : AppCompatActivity() {
         if (intent.action == ACTION_UPDATE) {
             checkUpdate(manual = true); return
         }
+        if (handleShare(intent)) return
         intentUrl(intent)?.let { webView.loadUrl(it) }
+    }
+
+    // ---------- Reprendre où on en était ----------
+
+    /** Page à rouvrir si l'appli a été fermée il y a moins de 2 heures. */
+    private fun resumeUrl(): String? {
+        if (!Prefs.bool(this, "resume", true)) return null
+        if (System.currentTimeMillis() - Prefs.long(this, "last_url_time") > RESUME_WINDOW) return null
+        val url = Prefs.string(this, "last_url") ?: return null
+        if (!Forum.isForumHost(Uri.parse(url).host)) return null
+        restoreScroll = Prefs.int(this, "last_scroll")
+        return url
+    }
+
+    private fun rememberPage() {
+        val url = webView.url ?: return
+        if (hadError || !Forum.isForumHost(Uri.parse(url).host)) return
+        // Ni formulaire, ni action ponctuelle : seulement les pages qu'on lit
+        if (listOf("action=post", "action=login", "action=logout", "action=notify", "sa=send", "do=").any { url.contains(it) }) {
+            Prefs.setLong(this, "last_url_time", 0)
+            return
+        }
+        Prefs.setString(this, "last_url", url)
+        Prefs.setInt(this, "last_scroll", webView.scrollY)
+        Prefs.setLong(this, "last_url_time", System.currentTimeMillis())
+    }
+
+    // ---------- Partager vers le forum ----------
+
+    /** Vrai si l'intention est un « Partager » (texte, lien, photos) : on propose où le poster. */
+    private fun handleShare(intent: Intent?): Boolean {
+        if (intent == null) return false
+        val action = intent.action
+        if (action != Intent.ACTION_SEND && action != Intent.ACTION_SEND_MULTIPLE) return false
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty().trim()
+        val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT).orEmpty().trim()
+        val uris = mutableListOf<Uri>()
+        if (action == Intent.ACTION_SEND) {
+            IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { uris += it }
+        } else {
+            IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { uris += it }
+        }
+        intent.action = Intent.ACTION_MAIN // ne pas rejouer le partage si l'écran est recréé
+        if (text.isEmpty() && uris.isEmpty()) return false
+        if (uris.isEmpty()) {
+            showShareSheet(Shared(text, subject, emptyArray()))
+        } else {
+            Toast.makeText(this, "Préparation des photos…", Toast.LENGTH_SHORT).show()
+            Thread {
+                val files = Photos.importShared(applicationContext, uris.take(10))
+                runOnUiThread { if (!isFinishing && !isDestroyed) showShareSheet(Shared(text, subject, files)) }
+            }.start()
+        }
+        return true
+    }
+
+    private fun showShareSheet(shared: Shared) {
+        val dialog = BottomSheetDialog(this)
+        val v = layoutInflater.inflate(R.layout.sheet_share, null)
+        val reply = v.findViewById<LinearLayout>(R.id.share_reply)
+        val boards = v.findViewById<LinearLayout>(R.id.share_boards)
+        val label = v.findViewById<TextView>(R.id.share_boards_label)
+
+        val photos = shared.files.size
+        v.findViewById<TextView>(R.id.share_summary).text = listOfNotNull(
+            if (photos > 0) "$photos ${if (photos > 1) "fichiers" else "fichier"}" else null,
+            shared.text.ifEmpty { null },
+        ).joinToString(" · ")
+
+        fun row(parent: LinearLayout, icon: Int, text: String, action: (() -> Unit)?) {
+            val r = layoutInflater.inflate(R.layout.row_sheet, parent, false)
+            r.findViewById<ImageView>(R.id.row_icon).setImageResource(icon)
+            r.findViewById<TextView>(R.id.row_label).text = text
+            if (action != null) r.setOnClickListener {
+                dialog.dismiss(); action()
+            } else r.isEnabled = false
+            parent.addView(r)
+        }
+
+        fun post(url: String) {
+            pendingText = shared
+            pendingFiles = shared.files.takeIf { it.isNotEmpty() }
+            updateShareBar()
+            webView.loadUrl(url)
+        }
+
+        fun showBoards(list: List<Pair<String, String>>) {
+            boards.removeAllViews()
+            if (list.isEmpty()) {
+                row(boards, R.drawable.ic_person, "Connecte-toi au forum pour partager") { webView.loadUrl(Forum.LOGIN) }
+            } else {
+                list.forEach { (id, name) ->
+                    row(boards, R.drawable.ic_unread, name) { post(Forum.INDEX + "?action=post;board=$id.0") }
+                }
+            }
+        }
+
+        val topic = Prefs.string(this, "last_topic_id")
+        if (member && !topic.isNullOrEmpty()) {
+            val title = Prefs.string(this, "last_topic_title").orEmpty().ifEmpty { "le dernier sujet lu" }
+            row(reply, R.drawable.ic_reply, "Répondre dans « $title »") {
+                post(Forum.INDEX + "?action=post;topic=$topic.0")
+            }
+        }
+        val known = Boards.cached(this)
+        if (known.isNotEmpty()) {
+            showBoards(known)
+        } else {
+            row(boards, R.drawable.ic_refresh, "Chargement des sections…", null)
+            Thread {
+                val list = try {
+                    Boards.fetch(applicationContext)
+                } catch (_: Exception) {
+                    emptyList()
+                }
+                runOnUiThread { if (dialog.isShowing) showBoards(list) }
+            }.start()
+        }
+        label.isVisible = true
+
+        dialog.setContentView(v)
+        dialog.show()
+    }
+
+    /** Glisse le texte partagé dans le formulaire de message dès qu'il est affiché. */
+    private fun fillShared(url: String?) {
+        val shared = pendingText ?: return
+        if (System.currentTimeMillis() - shared.time > SHARE_WINDOW) {
+            pendingText = null
+            pendingFiles = null
+            updateShareBar()
+            return
+        }
+        if (url == null || !(url.contains("action=post") || url.contains("sa=send"))) return
+        if (shared.text.isEmpty() && shared.subject.isEmpty()) {
+            pendingText = null
+            return
+        }
+        webView.evaluateJavascript(Skin.fillScript(shared.text, shared.subject)) { done ->
+            if (done == "true") pendingText = null
+        }
+    }
+
+    /** Bandeau « N fichiers prêts » : ils seront joints au premier appui sur le bouton des pièces jointes. */
+    private fun updateShareBar() {
+        val n = pendingFiles?.size ?: 0
+        shareBar.isVisible = n > 0
+        if (n > 0) {
+            findViewById<TextView>(R.id.share_bar_text).text =
+                (if (n > 1) "$n fichiers prêts" else "1 fichier prêt") +
+                    " : touche le bouton des pièces jointes du message pour " + (if (n > 1) "les" else "le") + " joindre."
+        }
     }
 
     override fun onStart() {
@@ -685,6 +893,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        rememberPage()
         webView.onPause()
         CookieManager.getInstance().flush()
         super.onPause()

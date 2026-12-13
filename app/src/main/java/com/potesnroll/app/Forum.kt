@@ -16,6 +16,7 @@ object Forum {
     const val PROFILE = "$INDEX?action=profile"
     const val LOGIN = "$INDEX?action=login"
     const val SEARCH = "$INDEX?action=search"
+    const val NOTIFICATIONS = "$INDEX?action=profile;area=notification"
     const val CHANGELOG = "https://github.com/Kianouch/potesnroll.com-Android/blob/main/CHANGELOG.md"
 
     fun url(path: String): String = if (path.startsWith("http")) path else BASE + path.trimStart('/')

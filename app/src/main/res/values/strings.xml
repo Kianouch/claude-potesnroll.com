@@ -20,6 +20,9 @@
     <string name="theme_dark">Nuit</string>
 
     <string name="close">Fermer</string>
+    <string name="cancel">Annuler</string>
+    <string name="share_title">Partager sur le forum</string>
+    <string name="share_new_topic">Nouveau sujet dans</string>
     <string name="save_image">Enregistrer l\'image</string>
     <string name="share">Partager</string>
 

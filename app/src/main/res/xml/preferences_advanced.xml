@@ -42,6 +42,12 @@
         <SwitchPreferenceCompat
             app:defaultValue="true"
             app:iconSpaceReserved="false"
+            app:key="resume"
+            app:summary="Si tu reviens dans les 2 heures, l'appli rouvre la page que tu lisais"
+            app:title="Reprendre où j'en étais" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
             app:key="pull_to_refresh"
             app:title="Tirer pour rafraîchir" />
     </PreferenceCategory>

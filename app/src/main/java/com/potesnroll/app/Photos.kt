@@ -39,6 +39,34 @@ object Photos {
         }.toTypedArray()
     }
 
+    /**
+     * Fichiers reçus d'une autre appli (« Partager ») : copiés dans le cache de l'appli, réduits
+     * si ce sont des photos, car l'accès accordé par l'autre appli est temporaire.
+     */
+    fun importShared(ctx: Context, uris: List<Uri>): Array<Uri> {
+        val max = maxSide(ctx)
+        return uris.mapIndexedNotNull { i, u ->
+            try {
+                val done = if (enabled(ctx)) compress(ctx, u, max, i) else u
+                if (done != u) done else copy(ctx, u, i)
+            } catch (_: Throwable) {
+                try {
+                    copy(ctx, u, i)
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+        }.toTypedArray()
+    }
+
+    private fun copy(ctx: Context, uri: Uri, index: Int): Uri {
+        val raw = displayName(ctx, uri) ?: "fichier_$index"
+        val name = raw.replace(Regex("[^A-Za-z0-9._-]"), "_").takeLast(60).ifEmpty { "fichier_$index" }
+        val out = File(dir(ctx), "${System.currentTimeMillis() % 100000}_${index}_$name")
+        ctx.contentResolver.openInputStream(uri)!!.use { input -> out.outputStream().use { input.copyTo(it) } }
+        return FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", out)
+    }
+
     private fun displayName(ctx: Context, uri: Uri): String? = try {
         ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null

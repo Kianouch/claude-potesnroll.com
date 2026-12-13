@@ -11,6 +11,7 @@ Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
 | Version | Date | Principaux changements |
 |---|---|---|
+| 0.6.0 | 13/12/2026 | Partager vers le forum, brouillons, suivi des sujets, reprise de lecture |
 | 0.5.0 | 13/12/2026 | Version stabilisée de la nouvelle interface |
 | 0.4.0 | 13/12/2026 | Refonte : onglets en bas, vrai thème sombre, nouvelle icône, visionneuse d'images, notifications enrichies |
 | 0.3.3 | 12/12/2026 | Correctif d'affichage du menu en mode jour |
@@ -28,6 +29,8 @@ Détail complet : [CHANGELOG.md](CHANGELOG.md)
 - **Mode jour / nuit** : un vrai thème sombre pour le forum, automatique ou forcé (Plus → Apparence)
 - **Notifications instantanées** (push) : réponses, citations, mentions, j'aime, messages privés, avec un extrait du message, les boutons **Répondre** et **Marquer comme lu**
 - **Visionneuse d'images** : toucher une image d'un message l'ouvre en grand (zoom, enregistrer, partager)
+- **Partager vers le forum** depuis une autre appli (lien, texte, photos)
+- **Brouillons** gardés sur le téléphone, **suivi** d'un sujet ou d'une section, **reprise** de la lecture
 - **Photos réduites** avant l'envoi, depuis la galerie ou l'appareil photo
 - **Mises à jour automatiques** de l'appli
 - **Widget** d'écran d'accueil, **raccourcis** sur l'icône, liens potesnroll.com ouverts dans l'appli

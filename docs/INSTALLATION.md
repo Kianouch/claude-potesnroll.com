@@ -74,6 +74,8 @@ Plus rien à télécharger à la main : l'appli vérifie chaque jour s'il y a un
 - **Raccourcis** : appui long sur l'icône de l'appli → Non lus, Réponses, MP, Alertes.
 - **Mode nuit** : Plus → **Apparence** (Auto, Jour ou Nuit).
 - **Images** : touche une image d'un message pour l'ouvrir en grand.
+- **Partager** : dans la galerie ou YouTube, touche Partager → Potes'n'Roll pour poster sur le forum.
+- **Suivre un sujet** : ouvre le sujet, puis Plus → **Suivre ce sujet**.
 - **Répondre depuis une notification** : déroule la notification → **Répondre**.
 
 ---

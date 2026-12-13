@@ -31,6 +31,10 @@ back; back
 
 tap "Non lus"; shot 09-non-lus-jour 10
 
+adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://youtu.be/dQw4w9WgXcQ" -n $PKG/.MainActivity
+shot 09b-partage 8
+back
+
 adb shell cmd uimode night yes
 shot 10-non-lus-nuit 12
 tap "Accueil"; shot 11-forum-nuit 12
