@@ -16,7 +16,7 @@ Refonte complète de l'interface.
 - **Réglages simplifiés** : l'essentiel sur un écran, le technique dans « Réglages avancés ».
 - **Premier lancement guidé** : bienvenue, notifications, batterie.
 - Nouvelle page « Forum injoignable » avec un bouton Réessayer.
-- **Appli 3,5 fois plus légère** : 1,7 Mo au lieu de 6 Mo.
+- **Appli plus de deux fois plus légère** : 2,5 Mo au lieu de 6 Mo.
 - Serveur : `pnr-push` envoie l'extrait des messages (à mettre à jour sur SuperNAS).
 
 ## [0.3.3] - 2026-12-12
