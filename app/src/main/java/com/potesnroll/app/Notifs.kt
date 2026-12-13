@@ -245,7 +245,7 @@ object Notifs {
 
     fun test(ctx: Context, r: ForumChecker.Report) {
         val text = if (!r.loggedIn) {
-            "Tu n'es pas connecté au forum dans l'appli. Connecte-toi en cochant « Rester connecté », puis relance le test."
+            "Tu n'es pas connecté au forum dans l'appli. Connecte-toi, puis relance le test."
         } else {
             "Connecté en tant que ${r.user ?: "?"} : ${r.alerts} alerte(s), ${r.pms} MP non lu(s). " +
                 "Push : ${Push.status(ctx)}. " +

@@ -11,6 +11,7 @@ Appli Android du forum SMF [www.potesnroll.com](https://www.potesnroll.com).
 
 | Version | Date | Principaux changements |
 |---|---|---|
+| 0.4.0 | 13/12/2026 | Refonte : onglets en bas, vrai thème sombre, nouvelle icône, visionneuse d'images, notifications enrichies |
 | 0.3.3 | 12/12/2026 | Correctif d'affichage du menu en mode jour |
 | 0.3.2 | 12/12/2026 | Correctif des mises à jour automatiques |
 | 0.3.1 | 12/12/2026 | Modification mineure sur le système de notifications |
@@ -22,19 +23,14 @@ Détail complet : [CHANGELOG.md](CHANGELOG.md)
 
 ## Fonctions
 
-- Le forum dans l'appli, avec le thème SMF actuel
-- **Mode jour / nuit** : automatique (comme le téléphone), jour ou nuit forcé, via l'icône 🌙
-- **Notifications Android** : alertes SMF (réponses, citations, mentions, j'aime), messages privés, et en option tous les nouveaux messages
-- Tirer pour rafraîchir, bouton retour, liens externes dans le navigateur
-- Envoi de photos et fichiers (galerie ou appareil photo), téléchargements
-- Vidéos YouTube en plein écran
-- Raccourcis (appui long sur l'icône) : Non lus, Réponses, MP, Alertes
-- Les liens potesnroll.com reçus ailleurs s'ouvrent dans l'appli
-- **Mises à jour automatiques** de l'appli (vérification quotidienne, installation en un appui)
-- **Photos réduites** avant l'envoi (taille réglable)
-- **Répondre depuis la notification** (alertes de sujet et MP, avec le push)
-- **Pastille de non-lus** et **widget** d'écran d'accueil (compteurs + derniers messages)
-- Réglages : taille du texte, page d'ouverture, fréquence des notifications, photos, mises à jour
+- **Le forum, habillé pour le téléphone** : barre d'onglets en bas (Accueil, Non lus, Alertes, Messages, Plus) avec les pastilles de non-lus, et le menu du forum dans la feuille « Plus »
+- **Mode jour / nuit** : un vrai thème sombre pour le forum, automatique ou forcé (Plus → Apparence)
+- **Notifications instantanées** (push) : réponses, citations, mentions, j'aime, messages privés, avec un extrait du message, les boutons **Répondre** et **Marquer comme lu**
+- **Visionneuse d'images** : toucher une image d'un message l'ouvre en grand (zoom, enregistrer, partager)
+- **Photos réduites** avant l'envoi, depuis la galerie ou l'appareil photo
+- **Mises à jour automatiques** de l'appli
+- **Widget** d'écran d'accueil, **raccourcis** sur l'icône, liens potesnroll.com ouverts dans l'appli
+- Connexion gardée automatiquement (durée « Toujours »), tirer pour rafraîchir, vidéos en plein écran
 
 ## Comment marchent les notifications
 
@@ -47,9 +43,9 @@ nouveauté via Firebase en quelques secondes. Installation : voir `server/push/`
 l'utilisateur (15 min par défaut, 1 fois par heure quand le push est actif). Les deux sont dédoublonnés.
 Seule l'option « Tous les nouveaux messages » dépend uniquement de cette vérification.
 
-- Il faut être connecté dans l'appli avec **« Rester connecté »** coché.
-- Délai : jusqu'à 15 min (limite Android). Si ça traîne, *Réglages → Optimisation de la batterie*.
-- *Réglages → Vérifier maintenant* affiche un diagnostic en notification.
+- Il faut être connecté au forum dans l'appli (elle choisit d'office la durée de connexion « Toujours »).
+- Sans le push, le délai peut atteindre 15 min (limite Android).
+- *Réglages → Réglages avancés → Tester les notifications* affiche un diagnostic.
 - L'option « Tous les nouveaux messages » utilise le flux Atom de SMF : il doit être activé
   (*Admin → Configuration → Fonctionnalités → Flux RSS*).
 
@@ -86,3 +82,14 @@ Mise à jour : `cd /root/potesnroll.com-Android && git pull && bash server/push/
 
 Copier `server/.well-known/assetlinks.json` dans le DocumentRoot du forum, pour qu'il réponde sur
 `https://www.potesnroll.com/.well-known/assetlinks.json`.
+
+## Développement
+
+- `app/src/main/assets/` : l'habillage du forum dans l'appli — `pnr.css` (jour), `pnr-dark.css` (généré par
+  `tools/make_dark_css.py` à partir du thème SMF par défaut), `pnr-dark-extra.css` (retouches), `inject.js`.
+- `tools/render_mock.py` : rend une maquette SMF avec cet habillage, pour vérifier le CSS sans téléphone.
+- `tools/make_icon.py` : génère l'icône (médiator « P'n'R »).
+- **Captures automatiques** : à chaque push, GitHub lance l'appli dans un émulateur (`tools/shots.sh`) et
+  affiche le forum avec l'habillage (`tools/web_shots.py`). Les images sont dans les branches
+  [`captures-appli`](https://github.com/Kianouch/potesnroll.com-Android/tree/captures-appli) et
+  [`captures-forum`](https://github.com/Kianouch/potesnroll.com-Android/tree/captures-forum).

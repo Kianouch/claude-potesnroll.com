@@ -9,6 +9,21 @@ html.pnr-dark body {
 }
 html.pnr-dark #wrapper {
 	background: #14181c;
+	border: 0;
+	box-shadow: none;
+}
+html.pnr-dark #top_section {
+	background: #14181c;
+	border-bottom-color: #2a323b;
+}
+html.pnr-dark #footer {
+	background: transparent;
+	border-top: 1px solid #2a323b;
+}
+html.pnr-dark #footer li,
+html.pnr-dark #footer p,
+html.pnr-dark #footer a {
+	color: #8b95a1;
 }
 html.pnr-dark a,
 html.pnr-dark a:link,

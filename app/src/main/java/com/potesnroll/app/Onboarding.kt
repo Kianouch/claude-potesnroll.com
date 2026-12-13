@@ -106,7 +106,7 @@ class OnboardingActivity : AppCompatActivity() {
             Step.WELCOME -> {
                 title.text = "Bienvenue sur Potes'n'Roll"
                 text.text = "Le forum des potes, dans ta poche.\n\n" +
-                    "Connecte-toi en cochant « Rester connecté » pour recevoir tes notifications."
+                    "Connecte-toi avec ton compte du forum : l'appli te garde connecté pour t'envoyer tes notifications."
                 primary.text = if (steps.size > 1) "Commencer" else "C'est parti"
                 primary.setOnClickListener { next() }
                 secondary.visibility = View.INVISIBLE

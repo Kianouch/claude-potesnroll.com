@@ -3,6 +3,7 @@
 /* La navigation est dans la barre d'onglets de l'appli */
 html.pnr-member #top_section,
 html.pnr-member #header,
+html.pnr-login #top_section,
 html.pnr-app a.mobile_user_menu,
 html.pnr-app #main_menu {
 	display: none !important;
@@ -10,8 +11,14 @@ html.pnr-app #main_menu {
 
 /* Pleine largeur, sans cadre autour du contenu */
 html.pnr-app {
-	background: #e9eef2;
+	background: #fff;
 	scroll-padding-top: 0;
+}
+html.pnr-app body {
+	background: #fff;
+}
+html.pnr-app #top_section {
+	box-shadow: none;
 }
 html.pnr-app #wrapper,
 html.pnr-app #header,
@@ -30,7 +37,15 @@ html.pnr-member #wrapper {
 	padding-top: 4px;
 }
 html.pnr-app #footer {
+	margin-top: 1.5em;
 	padding: 12px 8px 16px;
+	background: transparent;
+	border-top: 1px solid #dde2e8;
+}
+html.pnr-app #footer li,
+html.pnr-app #footer p,
+html.pnr-app #footer a {
+	color: #6b7785;
 }
 
 /* Texte un peu plus grand et cibles tactiles plus confortables */

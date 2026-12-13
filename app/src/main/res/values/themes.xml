@@ -21,6 +21,8 @@
         <item name="colorSurfaceContainerHighest">@color/nav_bg</item>
         <item name="colorOutline">@color/on_surface_muted</item>
         <item name="colorOutlineVariant">@color/divider</item>
+        <!-- Pas de voile orangé sur les surfaces surélevées (feuilles, dialogues) -->
+        <item name="elevationOverlayEnabled">false</item>
         <item name="android:colorBackground">@color/page_bg</item>
         <item name="android:windowBackground">@color/page_bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

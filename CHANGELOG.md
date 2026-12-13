@@ -3,6 +3,22 @@
 Toutes les versions de l'appli Android Potes'n'Roll.
 Le numéro de version publié est celui de `version.txt`.
 
+## [0.4.0] - 2026-12-13
+
+Refonte complète de l'interface.
+
+- **Barre d'onglets en bas** : Accueil, Non lus, Alertes, Messages et Plus, avec les pastilles de non-lus en direct. La feuille « Plus » reprend le menu du forum (Rechercher, Membres, Admin…), ton profil, l'apparence et les réglages.
+- **Vrai thème sombre** pour le forum, écrit pour le thème SMF (fini l'assombrissement approximatif d'Android), et affichage retouché pour le téléphone : pleine largeur, en-tête du forum masqué une fois connecté.
+- **Nouvelle icône** (médiator « P'n'R ») et **écran de démarrage** : plus de flash blanc à l'ouverture.
+- **Visionneuse d'images** : touche une image d'un message pour l'ouvrir en grand, zoomer, l'enregistrer ou la partager. Appui long sur un lien ou une image : copier, partager, ouvrir.
+- **Connexion** : la durée « Toujours » est choisie d'office, pour rester connecté.
+- **Notifications** : regroupées par type, avec un extrait du message et un bouton **Marquer comme lu** pour les alertes.
+- **Réglages simplifiés** : l'essentiel sur un écran, le technique dans « Réglages avancés ».
+- **Premier lancement guidé** : bienvenue, notifications, batterie.
+- Nouvelle page « Forum injoignable » avec un bouton Réessayer.
+- **Appli 3,5 fois plus légère** : 1,7 Mo au lieu de 6 Mo.
+- Serveur : `pnr-push` envoie l'extrait des messages (à mettre à jour sur SuperNAS).
+
 ## [0.3.3] - 2026-12-12
 
 - Correctif d'affichage du menu en mode jour
