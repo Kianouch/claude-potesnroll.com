@@ -1,4 +1,4 @@
-/* Habillage du forum dans l'appli Potes'n'Roll (jour et nuit). */
+/* Habillage du forum SMF dans l'appli (jour et nuit). */
 
 /* La navigation est dans la barre d'onglets de l'appli */
 html.pnr-member #top_section,
@@ -52,7 +52,7 @@ html.pnr-app #footer a {
 html.pnr-app body {
 	font-size: 93%;
 	-webkit-text-size-adjust: 100%;
-	-webkit-tap-highlight-color: rgba(232, 129, 26, 0.18);
+	-webkit-tap-highlight-color: rgba(128, 128, 128, 0.2);
 }
 html.pnr-app .pagelinks .nav_page,
 html.pnr-app .pagelinks .current_page {

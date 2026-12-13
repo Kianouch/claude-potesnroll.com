@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PotesnRoll"
+rootProject.name = "smf-android-app"
 include(":app")

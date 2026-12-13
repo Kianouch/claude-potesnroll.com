@@ -24,6 +24,20 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: Configuration du forum (forum.properties)
+        run: |
+          prop() { grep -oP "^$1=\K.*" forum.properties | tr -d '\r' | sed 's/[[:space:]]*$//'; }
+          echo "APK_NAME=$(prop apk_name)" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=$(prop key_alias)" >> "$GITHUB_ENV"
+          echo "APP_NAME=$(prop app_name)" >> "$GITHUB_ENV"
+
+      - name: Icône (lettres de forum.properties)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -q fonts-dejavu-core >/dev/null
+          pip install -q fonttools
+          python3 tools/make_icon.py
+
       - name: Version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,11 +60,11 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             # tolère espaces / retours à la ligne ajoutés au copier-coller
             B64=$(printf '%s' "$KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=')
-            echo "Diagnostic clé : ${#B64} caractères (attendu 3544), début ${B64:0:8}, fin ${B64: -8}"
+            echo "Diagnostic clé : ${#B64} caractères, début ${B64:0:8}, fin ${B64: -8}"
             printf '%s' "$B64" | base64 -d > "$RUNNER_TEMP/release.jks"
             PW=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d ' \r\n')
             echo "::add-mask::$PW"
-            if ! keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$PW" -alias potesnroll >/dev/null; then
+            if ! keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$PW" -alias "$KEY_ALIAS" >/dev/null; then
               echo "::error::Clé ou mot de passe invalide : vérifie les secrets KEYSTORE_BASE64 et KEYSTORE_PASSWORD."
               exit 1
             fi
@@ -66,11 +80,11 @@ jobs:
       - name: Renommer l'APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk "out/PotesnRoll-${VERSION_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "out/${APK_NAME}-${VERSION_NAME}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PotesnRoll-${{ env.VERSION_NAME }}
+          name: ${{ env.APK_NAME }}-${{ env.VERSION_NAME }}
           path: out/*.apk
 
       - uses: actions/upload-artifact@v4
@@ -92,7 +106,7 @@ jobs:
         with:
           body_path: release-notes.md
           tag_name: v${{ env.VERSION_NAME }}
-          name: Potes'n'Roll ${{ env.VERSION_NAME }}
+          name: ${{ env.APP_NAME }} ${{ env.VERSION_NAME }}
           target_commitish: ${{ github.sha }}
           files: out/*.apk
 

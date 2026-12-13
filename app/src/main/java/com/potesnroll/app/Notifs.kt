@@ -58,6 +58,8 @@ object Notifs {
         return NotificationManagerCompat.from(ctx).areNotificationsEnabled()
     }
 
+    private fun name(ctx: Context): String = ctx.getString(R.string.app_name)
+
     fun cancel(ctx: Context, id: Int) = NotificationManagerCompat.from(ctx).cancel(id)
 
     private fun open(ctx: Context, url: String, requestCode: Int): PendingIntent {
@@ -152,7 +154,7 @@ object Notifs {
         val hasExcerpt = !excerpt.isNullOrBlank()
         val b = builder(
             ctx, nid, CH_ALERTS,
-            if (hasExcerpt) a.text else "Potes'n'Roll",
+            if (hasExcerpt) a.text else name(ctx),
             if (hasExcerpt) excerpt!! else a.text, a.url
         )
         if (!topic.isNullOrBlank() && topic.all { it.isDigit() }) {
@@ -165,7 +167,7 @@ object Notifs {
     fun alertCount(ctx: Context, count: Int) = show(
         ctx, ID_ALERT_COUNT,
         builder(
-            ctx, ID_ALERT_COUNT, CH_ALERTS, "Potes'n'Roll",
+            ctx, ID_ALERT_COUNT, CH_ALERTS, name(ctx),
             if (count > 1) "Tu as $count alertes non lues" else "Tu as une alerte non lue", Forum.ALERTS
         )
     )
@@ -173,7 +175,7 @@ object Notifs {
     fun pm(ctx: Context, count: Int) = show(
         ctx, ID_PM,
         builder(
-            ctx, ID_PM, CH_PM, "Potes'n'Roll",
+            ctx, ID_PM, CH_PM, name(ctx),
             if (count > 1) "$count messages privés non lus" else "Nouveau message privé", Forum.PM
         )
     )
@@ -188,7 +190,7 @@ object Notifs {
 
     fun newPostsSummary(ctx: Context, count: Int) = show(
         ctx, ID_POSTS_COUNT,
-        builder(ctx, ID_POSTS_COUNT, CH_POSTS, "Potes'n'Roll", "$count nouveaux messages sur le forum", Forum.UNREAD)
+        builder(ctx, ID_POSTS_COUNT, CH_POSTS, name(ctx), "$count nouveaux messages sur le forum", Forum.UNREAD)
     )
 
     /** MP reçu en push : expéditeur, sujet, extrait, et bouton « Répondre ». */
@@ -219,7 +221,7 @@ object Notifs {
 
     fun replySending(ctx: Context, notifId: Int) = show(
         ctx, notifId,
-        builder(ctx, notifId, CH_INFO, "Potes'n'Roll", "Envoi de ta réponse…", Forum.INDEX).setSilent(true)
+        builder(ctx, notifId, CH_INFO, name(ctx), "Envoi de ta réponse…", Forum.INDEX).setSilent(true)
     )
 
     fun update(ctx: Context, version: String) {
@@ -232,7 +234,7 @@ object Notifs {
         show(
             ctx, ID_UPDATE,
             builder(
-                ctx, ID_UPDATE, CH_UPDATES, "Potes'n'Roll $version disponible",
+                ctx, ID_UPDATE, CH_UPDATES, "${name(ctx)} $version disponible",
                 "Touche pour voir les nouveautés et installer la mise à jour.", Forum.INDEX
             ).setContentIntent(pi)
         )
@@ -240,7 +242,7 @@ object Notifs {
 
     fun pushTest(ctx: Context, text: String?) = show(
         ctx, ID_PUSH_TEST,
-        builder(ctx, ID_PUSH_TEST, CH_INFO, "Push Potes'n'Roll", text ?: "Le push instantané fonctionne !", Forum.INDEX)
+        builder(ctx, ID_PUSH_TEST, CH_INFO, "Push ${name(ctx)}", text ?: "Le push instantané fonctionne !", Forum.INDEX)
     )
 
     fun test(ctx: Context, r: ForumChecker.Report) {

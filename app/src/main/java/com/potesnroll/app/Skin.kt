@@ -23,7 +23,7 @@ data class PageState(
  * assets/inject.js, exécutés au tout début du chargement de chaque page du forum.
  */
 object Skin {
-    val ORIGINS = setOf("https://www.potesnroll.com", "https://potesnroll.com")
+    val ORIGINS: Set<String> = Forum.HOSTS.map { "https://$it" }.toSet()
 
     private fun asset(ctx: Context, name: String): String =
         ctx.assets.open(name).bufferedReader().use { it.readText() }

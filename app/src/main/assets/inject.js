@@ -1,5 +1,5 @@
 (function (DARK, MEMBER, CSS) {
-  // Habillage du forum dans l'appli Potes'n'Roll : classes sur <html>, feuille de style,
+  // Habillage du forum dans l'appli : classes sur <html>, feuille de style,
   // et ouverture des images dans la visionneuse. Idempotent (peut être exécuté deux fois).
   if (window.__pnrApp) return;
   window.__pnrApp = 1;

@@ -60,7 +60,7 @@ import java.io.File
 class MainActivity : AppCompatActivity() {
 
     companion object {
-        const val ACTION_UPDATE = "com.potesnroll.app.UPDATE"
+        const val ACTION_UPDATE = "app.action.UPDATE"
         private const val IMAGE_SCHEME = "pnrapp"
     }
 
@@ -413,7 +413,7 @@ class MainActivity : AppCompatActivity() {
             displayZoomControls = false
             mediaPlaybackRequiresUserGesture = true
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            userAgentString = "$userAgentString PotesnRollApp/${BuildConfig.VERSION_NAME}"
+            userAgentString = "$userAgentString ${BuildConfig.UA_TAG}/${BuildConfig.VERSION_NAME}"
         }
         Prefs.setUserAgent(this, webView.settings.userAgentString)
 
@@ -728,7 +728,7 @@ class MainActivity : AppCompatActivity() {
             .joinToString("\n") { it.replace("*", "").replace(Regex("^- "), "• ") }
             .trim().ifEmpty { "Nouvelle version disponible." }
         MaterialAlertDialogBuilder(this)
-            .setTitle("Potes'n'Roll ${rel.version}")
+            .setTitle("${getString(R.string.app_name)} ${rel.version}")
             .setMessage(notes)
             .setPositiveButton("Installer") { _, _ -> startInstall(rel) }
             .setNegativeButton("Plus tard") { _, _ -> Prefs.setString(this, "update_dismissed", rel.version) }
@@ -739,7 +739,7 @@ class MainActivity : AppCompatActivity() {
         if (!packageManager.canRequestPackageInstalls()) {
             MaterialAlertDialogBuilder(this)
                 .setTitle("Autorisation nécessaire")
-                .setMessage("Android doit autoriser Potes'n'Roll à installer ses mises à jour. Active « Autoriser cette source », puis reviens dans l'appli.")
+                .setMessage("Android doit autoriser ${getString(R.string.app_name)} à installer ses mises à jour. Active « Autoriser cette source », puis reviens dans l'appli.")
                 .setPositiveButton("Ouvrir le réglage") { _, _ ->
                     pendingInstall = rel
                     try {

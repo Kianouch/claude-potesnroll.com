@@ -1,6 +1,6 @@
 <?php
 /**
- * Potes'n'Roll — enregistrement du jeton push (FCM) de l'appli Android.
+ * Enregistrement du jeton push (FCM) de l'appli Android du forum.
  * Installé dans <forum>/pnr-push/register.php par install.sh.
  *
  * Le membre est identifié par sa session SMF (cookies envoyés par l'appli).

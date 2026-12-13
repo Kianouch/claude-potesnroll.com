@@ -3,7 +3,7 @@
 # Parcourt : premier lancement, forum, feuille Plus, réglages, notification de test,
 # mode nuit, visionneuse d'images, page hors ligne.
 set -u
-PKG=com.potesnroll.app
+PKG=$(grep -oP '^application_id=\K.*' forum.properties | tr -d ' \r')
 APK=$(ls apk/*.apk | head -1)
 mkdir -p shots
 
