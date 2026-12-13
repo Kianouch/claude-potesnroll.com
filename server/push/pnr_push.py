@@ -103,6 +103,47 @@ def subject_of(c, p, ctype, cid):
         return ""
 
 
+def excerpt_of(body, limit=220):
+    """Texte brut d'un message SMF (BBCode retiré, citations ignorées), tronqué."""
+    t = body or ""
+    for _ in range(5):  # citations imbriquées
+        t2 = re.sub(r"(?is)\[quote[^\]]*\](?:(?!\[quote).)*?\[/quote\]", " ", t)
+        if t2 == t:
+            break
+        t = t2
+    t = re.sub(r"(?is)\[code[^\]]*\].*?\[/code\]", " (code) ", t)
+    t = re.sub(r"(?is)\[img[^\]]*\].*?\[/img\]", " (image) ", t)
+    t = re.sub(r"(?i)<br\s*/?>", " ", t)
+    t = re.sub(r"\[/?[a-zA-Z*][^\]\n]{0,200}\]", "", t)
+    t = re.sub(r"<[^>]{1,200}>", "", t)
+    t = re.sub(r"\s+", " ", html.unescape(t)).strip()
+    return t[:limit - 1].rstrip() + "…" if len(t) > limit else t
+
+
+def message_excerpt(c, p, a):
+    """Extrait du message lié à une alerte (réponse, citation, mention)."""
+    try:
+        msg = None
+        if a.get("content_type") == "msg":
+            msg = a["content_id"]
+        elif a.get("content_type") == "topic":
+            extra = json.loads(a.get("extra") or "{}")
+            m = re.search(r"msg=?(\d+)", str(extra.get("content_link", ""))) if isinstance(extra, dict) else None
+            if m:
+                msg = m.group(1)
+            else:
+                c.execute(f"SELECT id_last_msg FROM {p}topics WHERE id_topic = %s", (a["content_id"],))
+                row = c.fetchone()
+                msg = row["id_last_msg"] if row else None
+        if not msg:
+            return ""
+        c.execute(f"SELECT body FROM {p}messages WHERE id_msg = %s", (msg,))
+        row = c.fetchone()
+        return excerpt_of(row["body"]) if row else ""
+    except Exception:
+        return ""
+
+
 def topic_of(c, p, a):
     """Sujet concerné par l'alerte (pour le bouton « Répondre » de l'appli)."""
     try:
@@ -226,8 +267,12 @@ def tick(db, p, fcm, board, state):
                 "url": f"{board}/index.php?action=profile;area=showalerts;alert={a['id_alert']}",
             }
             topic = topic_of(c, p, a)
-            if topic and a.get("content_action") in ("reply", "topic", "quote", "mention"):
-                data["topic"] = topic
+            if a.get("content_action") in ("reply", "topic", "quote", "mention"):
+                if topic:
+                    data["topic"] = topic
+                excerpt = message_excerpt(c, p, a)
+                if excerpt:
+                    data["excerpt"] = excerpt
             send_member(c, p, fcm, a["id_member"], data)
             log.info("Alerte %s -> membre %s : %s", a["id_alert"], a["id_member"], text)
 
@@ -235,7 +280,7 @@ def tick(db, p, fcm, board, state):
         max_pm = int(c.fetchone()["m"])
         if max_pm > state["pm"]:
             c.execute(
-                f"SELECT pr.id_pm, pr.id_member, pm.id_member_from, pm.from_name, pm.subject "
+                f"SELECT pr.id_pm, pr.id_member, pm.id_member_from, pm.from_name, pm.subject, pm.body "
                 f"FROM {p}pm_recipients pr JOIN {p}personal_messages pm ON pm.id_pm = pr.id_pm "
                 f"WHERE pr.id_pm > %s AND pr.id_pm <= %s AND pr.is_read = 0 AND pr.deleted = 0 "
                 f"ORDER BY pr.id_pm", (state["pm"], max_pm))
@@ -246,6 +291,7 @@ def tick(db, p, fcm, board, state):
                     "title": f"MP de {sender}", "text": unescape(m["subject"]),
                     "url": f"{board}/index.php?action=pm#msg{m['id_pm']}",
                     "from_id": m["id_member_from"], "from_name": sender,
+                    "excerpt": excerpt_of(m["body"]),
                 })
                 log.info("MP %s -> membre %s", m["id_pm"], m["id_member"])
             state["pm"] = max_pm

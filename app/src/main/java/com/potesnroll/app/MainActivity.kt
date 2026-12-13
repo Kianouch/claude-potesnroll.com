@@ -4,6 +4,8 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -12,10 +14,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -28,42 +29,56 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import androidx.webkit.ScriptHandler
 import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.io.File
 
+/** Écran principal : le forum, une barre d'onglets en bas et la feuille « Plus ». */
 class MainActivity : AppCompatActivity() {
 
     companion object {
         const val ACTION_UPDATE = "com.potesnroll.app.UPDATE"
+        private const val IMAGE_SCHEME = "pnrapp"
     }
 
-    private var pendingInstall: Updates.Release? = null
-
+    private lateinit var root: View
     private lateinit var webView: WebView
     private lateinit var swipe: SwipeRefreshLayout
     private lateinit var progress: LinearProgressIndicator
     private lateinit var offline: View
     private lateinit var fullscreen: FrameLayout
-    private lateinit var toolbar: MaterialToolbar
+    private lateinit var nav: BottomNavigationView
 
     private var hadError = false
-    private var smartDark = false
+    private var firstPaint = false
+    private var syncingNav = false
+    private var member = false
+    private var state = PageState()
+    private var skinScript = ""
+    private var scriptHandler: ScriptHandler? = null
 
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
@@ -71,6 +86,7 @@ class MainActivity : AppCompatActivity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var cameraFile: File? = null
     private var cameraUri: Uri? = null
+    private var pendingInstall: Updates.Release? = null
 
     private val fileChooser =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -130,7 +146,7 @@ class MainActivity : AppCompatActivity() {
                 )
             )
             fullscreen.isVisible = true
-            toolbar.isVisible = false
+            nav.isVisible = false
             insetsController().hide(WindowInsetsCompat.Type.systemBars())
         }
 
@@ -138,50 +154,46 @@ class MainActivity : AppCompatActivity() {
             val v = customView ?: return
             fullscreen.removeView(v)
             fullscreen.isVisible = false
-            toolbar.isVisible = true
             customView = null
             customViewCallback?.onCustomViewHidden()
             customViewCallback = null
+            nav.isVisible = true
             insetsController().show(WindowInsetsCompat.Type.systemBars())
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
+    // ---------- Démarrage ----------
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
 
-        val root = findViewById<View>(R.id.root)
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
-            WindowInsetsCompat.CONSUMED
-        }
-        insetsController().apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        // L'écran de démarrage reste jusqu'au premier affichage du forum (2,5 s au plus)
+        val started = SystemClock.elapsedRealtime()
+        splash.setKeepOnScreenCondition { !firstPaint && SystemClock.elapsedRealtime() - started < 2500 }
 
-        toolbar = findViewById(R.id.toolbar)
-        setSupportActionBar(toolbar)
+        val firstLaunch = Onboarding.needed(this)
+
+        root = findViewById(R.id.root)
         webView = findViewById(R.id.webview)
         swipe = findViewById(R.id.swipe)
         progress = findViewById(R.id.progress)
         offline = findViewById(R.id.offline)
         fullscreen = findViewById(R.id.fullscreen)
+        nav = findViewById(R.id.nav)
+
+        setupInsets()
+        setupNav()
+        setupWebView()
+
         findViewById<View>(R.id.retry).setOnClickListener {
             offline.isVisible = false
             webView.reload()
         }
-
-        setupWebView()
-
-        swipe.setColorSchemeColors(ContextCompat.getColor(this, R.color.brand_accent))
+        swipe.setColorSchemeColors(ContextCompat.getColor(this, R.color.accent))
+        swipe.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.sheet_bg))
         swipe.setOnRefreshListener { webView.reload() }
         swipe.setOnChildScrollUpCallback { _, _ -> webView.scrollY > 0 }
 
@@ -204,9 +216,12 @@ class MainActivity : AppCompatActivity() {
             webView.loadUrl(intentUrl(intent) ?: Forum.url(Prefs.startPage(this)))
         }
 
-        askNotificationPermission()
-
-        if (intent?.action == ACTION_UPDATE) checkUpdate(manual = true) else checkUpdate(manual = false)
+        if (firstLaunch) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+        } else {
+            askNotificationPermission()
+        }
+        checkUpdate(manual = intent?.action == ACTION_UPDATE)
     }
 
     private fun insetsController() = WindowCompat.getInsetsController(window, window.decorView)
@@ -214,6 +229,177 @@ class MainActivity : AppCompatActivity() {
     private fun isNight(): Boolean =
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
+
+    private fun setupInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val typing = insets.isVisible(WindowInsetsCompat.Type.ime())
+            // Clavier ouvert ou vidéo plein écran : la barre d'onglets laisse la place
+            nav.isVisible = !typing && customView == null
+            nav.setPadding(0, 0, 0, bars.bottom)
+            v.setPadding(bars.left, bars.top, bars.right, if (typing) ime.bottom else 0)
+            WindowInsetsCompat.CONSUMED
+        }
+        insetsController().apply {
+            isAppearanceLightStatusBars = !isNight()
+            isAppearanceLightNavigationBars = !isNight()
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    // ---------- Barre d'onglets ----------
+
+    private fun tabUrl(id: Int): String = when (id) {
+        R.id.nav_unread -> Forum.UNREAD
+        R.id.nav_alerts -> Forum.ALERTS
+        R.id.nav_pm -> Forum.PM
+        else -> Forum.INDEX
+    }
+
+    /** Onglet correspondant à une adresse du forum (null : on garde l'onglet courant). */
+    private fun tabFor(url: String?): Int? {
+        val u = url ?: return null
+        if (!Forum.isForumHost(Uri.parse(u).host)) return null
+        return when {
+            u.contains("action=pm") -> R.id.nav_pm
+            u.contains("area=showalerts") -> R.id.nav_alerts
+            u.contains("action=unread") -> R.id.nav_unread
+            u.contains("action=") || u.contains("topic=") || u.contains("board=") -> null
+            else -> R.id.nav_home
+        }
+    }
+
+    private fun setupNav() {
+        nav.setOnItemSelectedListener { item ->
+            when {
+                syncingNav -> true
+                item.itemId == R.id.nav_more -> {
+                    showMore(); false
+                }
+                else -> {
+                    webView.loadUrl(tabUrl(item.itemId)); true
+                }
+            }
+        }
+        nav.setOnItemReselectedListener { item ->
+            if (item.itemId != R.id.nav_more) webView.loadUrl(tabUrl(item.itemId))
+        }
+        updateBadges(Prefs.int(this, "unread_alerts"), Prefs.int(this, "unread_pms"))
+    }
+
+    private fun selectTab(id: Int) {
+        if (nav.selectedItemId == id) return
+        syncingNav = true
+        nav.selectedItemId = id
+        syncingNav = false
+    }
+
+    private fun updateBadges(alerts: Int, pms: Int) {
+        for ((id, n) in listOf(R.id.nav_alerts to alerts, R.id.nav_pm to pms)) {
+            if (n > 0) {
+                nav.getOrCreateBadge(id).apply {
+                    number = n
+                    backgroundColor = ContextCompat.getColor(this@MainActivity, R.color.accent)
+                    badgeTextColor = ContextCompat.getColor(this@MainActivity, R.color.on_accent)
+                }
+            } else {
+                nav.removeBadge(id)
+            }
+        }
+    }
+
+    // ---------- Feuille « Plus » ----------
+
+    private fun showMore() {
+        val dialog = BottomSheetDialog(this)
+        val v = layoutInflater.inflate(R.layout.sheet_more, null)
+        val forum = v.findViewById<LinearLayout>(R.id.sheet_forum)
+        val app = v.findViewById<LinearLayout>(R.id.sheet_app)
+
+        fun row(parent: LinearLayout, icon: Int, label: String, count: Int = 0, action: () -> Unit) {
+            val r = layoutInflater.inflate(R.layout.row_sheet, parent, false)
+            r.findViewById<ImageView>(R.id.row_icon).setImageResource(icon)
+            r.findViewById<TextView>(R.id.row_label).text = label
+            if (count > 0) r.findViewById<TextView>(R.id.row_badge).apply {
+                text = count.toString(); isVisible = true
+            }
+            r.setOnClickListener {
+                dialog.dismiss(); action()
+            }
+            parent.addView(r)
+        }
+
+        fun go(url: String) = webView.loadUrl(url)
+
+        v.findViewById<TextView>(R.id.sheet_user).text =
+            if (state.loggedIn && state.user.isNotEmpty()) state.user else getString(R.string.app_name)
+        v.findViewById<TextView>(R.id.sheet_sub).text =
+            if (state.loggedIn) "Connecté au forum" else "Non connecté"
+
+        if (state.loggedIn) {
+            row(forum, R.drawable.ic_reply, "Réponses à mes messages") { go(Forum.REPLIES) }
+            row(forum, R.drawable.ic_person, "Mon profil") { go(state.profile.ifEmpty { Forum.PROFILE }) }
+        } else {
+            row(forum, R.drawable.ic_person, "Se connecter") { go(Forum.LOGIN) }
+        }
+        // Le reste du menu du forum (Rechercher, Admin, Modérer, Membres…), lu dans la page
+        val seen = mutableSetOf<String>()
+        for (m in state.menu) {
+            val u = m.url
+            if (!u.startsWith("http") || !Forum.isForumHost(Uri.parse(u).host)) continue
+            val isHome = u.trimEnd('/') == Forum.BASE.trimEnd('/') || u == Forum.INDEX
+            if (isHome || u.contains("action=login") || u.contains("action=signup") ||
+                u.contains("action=logout") || u.contains("action=pm") || u.contains("action=profile") ||
+                !seen.add(u)
+            ) continue
+            val icon = when {
+                u.contains("action=search") -> R.drawable.ic_search
+                u.contains("action=admin") -> R.drawable.ic_settings
+                u.contains("action=mlist") -> R.drawable.ic_person
+                else -> R.drawable.ic_chevron
+            }
+            row(forum, icon, m.title, m.count) { go(u) }
+        }
+        if (seen.none { it.contains("action=search") }) {
+            row(forum, R.drawable.ic_search, "Rechercher") { go(Forum.SEARCH) }
+        }
+
+        val group = v.findViewById<MaterialButtonToggleGroup>(R.id.sheet_theme)
+        group.check(
+            when (Prefs.theme(this)) {
+                "light" -> R.id.theme_light
+                "dark" -> R.id.theme_dark
+                else -> R.id.theme_auto
+            }
+        )
+        group.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            val value = when (id) {
+                R.id.theme_light -> "light"
+                R.id.theme_dark -> "dark"
+                else -> "auto"
+            }
+            if (value != Prefs.theme(this)) {
+                dialog.dismiss()
+                Prefs.setTheme(this, value)
+                ThemeHelper.apply(value)
+            }
+        }
+
+        row(app, R.drawable.ic_refresh, "Rafraîchir la page") { webView.reload() }
+        row(app, R.drawable.ic_share, "Partager cette page") { share(webView.url, webView.title) }
+        row(app, R.drawable.ic_settings, getString(R.string.settings)) {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        dialog.setContentView(v)
+        dialog.show()
+    }
+
+    // ---------- Forum (WebView) ----------
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
@@ -236,58 +422,100 @@ class MainActivity : AppCompatActivity() {
             setAcceptThirdPartyCookies(webView, true)
         }
 
-        // Mode nuit : assombrissement natif de la WebView si dispo, sinon CSS injecté
-        smartDark = WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)
-        if (smartDark) WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, true)
+        // Le mode nuit est notre propre feuille de style : pas d'assombrissement automatique
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, false)
+        }
+        member = Prefs.bool(this, "member", false)
+        installSkin()
 
         webView.webChromeClient = chrome
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (request.url.scheme == IMAGE_SCHEME) {
+                    request.url.getQueryParameter("u")?.let { ImageActivity.open(this@MainActivity, it) }
+                    return true
+                }
                 if (!request.isForMainFrame) return false
                 return handleExternal(request.url)
             }
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 hadError = false
+                tabFor(url)?.let { selectTab(it) }
             }
 
             override fun onPageCommitVisible(view: WebView, url: String?) {
-                injectDarkFallback()
+                applySkinFallback(url)
+                firstPaint = true
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
                 swipe.isRefreshing = false
                 progress.isVisible = false
                 offline.isVisible = hadError
-                injectDarkFallback()
+                firstPaint = true
+                applySkinFallback(url)
+                tabFor(url)?.let { selectTab(it) }
                 CookieManager.getInstance().flush()
-                Push.refresh(this@MainActivity)
+                if (!hadError && Forum.isForumHost(Uri.parse(url ?: "").host)) readPageState()
             }
 
             override fun onReceivedError(
                 view: WebView, request: WebResourceRequest, error: WebResourceError
             ) {
-                if (request.isForMainFrame) hadError = true
+                if (request.isForMainFrame) {
+                    hadError = true
+                    firstPaint = true
+                }
             }
         }
 
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             download(url, userAgent, contentDisposition, mimeType)
         }
+        webView.setOnLongClickListener { onLongPress() }
     }
 
-    private fun injectDarkFallback() {
-        if (smartDark || !isNight()) return
-        val css = "html{filter:invert(1) hue-rotate(180deg);background:#fff}" +
-            "img,video,iframe,picture,canvas,[style*=background-image]{filter:invert(1) hue-rotate(180deg)}"
-        webView.evaluateJavascript(
-            "(function(){if(document.getElementById('pnr-dark'))return;" +
-                "var s=document.createElement('style');s.id='pnr-dark';s.textContent='$css';" +
-                "document.documentElement.appendChild(s);})()", null
-        )
+    /** Enregistre l'habillage pour qu'il s'applique avant le premier affichage de chaque page. */
+    private fun installSkin() {
+        skinScript = Skin.script(this, isNight(), member)
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            try {
+                scriptHandler?.remove()
+                scriptHandler = WebViewCompat.addDocumentStartJavaScript(webView, skinScript, Skin.ORIGINS)
+            } catch (_: Exception) {
+                scriptHandler = null
+            }
+        }
     }
 
-    /** Liens hors forum : navigateur / appli dédiée (YouTube, mail…). */
+    /** Anciens WebView (ou échec ci-dessus) : même script, juste après le chargement. */
+    private fun applySkinFallback(url: String?) {
+        if (Forum.isForumHost(Uri.parse(url ?: "").host)) webView.evaluateJavascript(skinScript, null)
+    }
+
+    private fun readPageState() {
+        webView.evaluateJavascript(Skin.STATE_JS) { raw ->
+            val s = Skin.parseState(raw) ?: return@evaluateJavascript
+            if (!s.smf || isFinishing) return@evaluateJavascript
+            state = s
+            Badge.set(applicationContext, s.alerts, s.pms)
+            updateBadges(s.alerts, s.pms)
+            // Le compteur de la page fait foi : évite une notification en double au prochain contrôle
+            Prefs.setInt(this, "last_pm_count", s.pms)
+            if (s.loggedIn != member) {
+                member = s.loggedIn
+                Prefs.setBool(this, "member", member)
+                installSkin()
+                if (member) Push.refresh(this, force = true)
+            } else if (member) {
+                Push.refresh(this)
+            }
+        }
+    }
+
+    /** Liens hors forum : navigateur ou appli dédiée (YouTube, mail…). */
     private fun handleExternal(uri: Uri): Boolean {
         val scheme = uri.scheme?.lowercase()
         if ((scheme == "http" || scheme == "https") && Forum.isForumHost(uri.host)) return false
@@ -308,6 +536,41 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    /** Appui long sur une image ou un lien : petit menu d'actions. */
+    private fun onLongPress(): Boolean {
+        val hit = webView.hitTestResult
+        val target = hit.extra ?: return false
+        if (!target.startsWith("http")) return false
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        when (hit.type) {
+            WebView.HitTestResult.IMAGE_TYPE, WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
+                actions += "Voir l'image" to { ImageActivity.open(this, target) }
+                actions += "Partager le lien de l'image" to { share(target, null) }
+            }
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> {
+                actions += "Copier le lien" to {
+                    getSystemService(ClipboardManager::class.java)
+                        ?.setPrimaryClip(ClipData.newPlainText("lien", target))
+                    Toast.makeText(this, "Lien copié", Toast.LENGTH_SHORT).show()
+                }
+                actions += "Partager le lien" to { share(target, null) }
+                actions += "Ouvrir dans le navigateur" to {
+                    try {
+                        startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse(target)).addCategory(Intent.CATEGORY_BROWSABLE)
+                        )
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+            else -> return false
+        }
+        MaterialAlertDialogBuilder(this)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, i -> actions[i].second() }
+            .show()
+        return true
+    }
+
     private fun openFileChooser(
         callback: ValueCallback<Array<Uri>>,
         params: WebChromeClient.FileChooserParams
@@ -323,8 +586,7 @@ class MainActivity : AppCompatActivity() {
         val types = params.acceptTypes.filter { it.isNotBlank() }
         if (types.isEmpty() || types.any { it.startsWith("image") || it == "*/*" }) {
             try {
-                val dir = File(cacheDir, "images").apply { mkdirs() }
-                val f = File.createTempFile("photo_", ".jpg", dir)
+                val f = File.createTempFile("photo_", ".jpg", Photos.dir(this))
                 val u = FileProvider.getUriForFile(this, "$packageName.fileprovider", f)
                 cameraFile = f
                 cameraUri = u
@@ -363,6 +625,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun share(url: String?, title: String?) {
+        if (url.isNullOrBlank()) return
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, title)
+            .putExtra(Intent.EXTRA_TEXT, url)
+        startActivity(Intent.createChooser(send, getString(R.string.share)))
+    }
+
     private fun askNotificationPermission() {
         if (Build.VERSION.SDK_INT < 33 || !Prefs.notifEnabled(this)) return
         if (Prefs.flag(this, "asked_notif")) return
@@ -386,14 +656,28 @@ class MainActivity : AppCompatActivity() {
         intentUrl(intent)?.let { webView.loadUrl(it) }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Une notification reçue pendant que l'appli est ouverte met à jour les pastilles
+        Badge.listener = {
+            runOnUiThread { updateBadges(Prefs.int(this, "unread_alerts"), Prefs.int(this, "unread_pms")) }
+        }
+    }
+
+    override fun onStop() {
+        Badge.listener = null
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         webView.onResume()
         webView.settings.textZoom = Prefs.textZoom(this)
         swipe.isEnabled = Prefs.pullToRefresh(this)
+        updateBadges(Prefs.int(this, "unread_alerts"), Prefs.int(this, "unread_pms"))
         // Retour des réglages Android après avoir autorisé l'installation
         pendingInstall?.let { rel ->
-            if (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls()) {
+            if (packageManager.canRequestPackageInstalls()) {
                 pendingInstall = null
                 downloadAndInstall(rel)
             }
@@ -411,41 +695,6 @@ class MainActivity : AppCompatActivity() {
         webView.saveState(outState)
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.action_theme -> chooseTheme()
-            R.id.action_home -> webView.loadUrl(Forum.INDEX)
-            R.id.action_unread -> webView.loadUrl(Forum.INDEX + "?action=unread")
-            R.id.action_replies -> webView.loadUrl(Forum.INDEX + "?action=unreadreplies")
-            R.id.action_alerts -> webView.loadUrl(Forum.INDEX + "?action=profile;area=showalerts")
-            R.id.action_pm -> webView.loadUrl(Forum.INDEX + "?action=pm")
-            R.id.action_refresh -> webView.reload()
-            R.id.action_share -> share()
-            R.id.action_settings -> startActivity(Intent(this, SettingsActivity::class.java))
-            else -> return super.onOptionsItemSelected(item)
-        }
-        return true
-    }
-
-    private fun chooseTheme() {
-        val values = resources.getStringArray(R.array.theme_values)
-        val labels = resources.getStringArray(R.array.theme_entries)
-        val current = values.indexOf(Prefs.theme(this)).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.menu_theme)
-            .setSingleChoiceItems(labels, current) { d, which ->
-                d.dismiss()
-                Prefs.setTheme(this, values[which])
-                ThemeHelper.apply(values[which])
-            }
-            .show()
-    }
-
     // ---------- Mises à jour ----------
 
     /** Au démarrage (au plus toutes les 6 h) ou sur demande (notification, réglages). */
@@ -461,7 +710,7 @@ class MainActivity : AppCompatActivity() {
                 null
             }
             runOnUiThread {
-                if (isFinishing) return@runOnUiThread
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 when {
                     rel != null && (manual || Prefs.string(this, "update_dismissed") != rel.version) ->
                         showUpdateDialog(rel)
@@ -476,18 +725,18 @@ class MainActivity : AppCompatActivity() {
     private fun showUpdateDialog(rel: Updates.Release) {
         val notes = rel.notes.lines()
             .filterNot { it.startsWith("#") }
-            .joinToString("\n") { it.replace("**", "").replace(Regex("^- "), "• ") }
+            .joinToString("\n") { it.replace("*", "").replace(Regex("^- "), "• ") }
             .trim().ifEmpty { "Nouvelle version disponible." }
         MaterialAlertDialogBuilder(this)
             .setTitle("Potes'n'Roll ${rel.version}")
-            .setMessage("Tu as la ${BuildConfig.VERSION_NAME}.\n\n$notes")
+            .setMessage(notes)
             .setPositiveButton("Installer") { _, _ -> startInstall(rel) }
             .setNegativeButton("Plus tard") { _, _ -> Prefs.setString(this, "update_dismissed", rel.version) }
             .show()
     }
 
     private fun startInstall(rel: Updates.Release) {
-        if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+        if (!packageManager.canRequestPackageInstalls()) {
             MaterialAlertDialogBuilder(this)
                 .setTitle("Autorisation nécessaire")
                 .setMessage("Android doit autoriser Potes'n'Roll à installer ses mises à jour. Active « Autoriser cette source », puis reviens dans l'appli.")
@@ -513,7 +762,7 @@ class MainActivity : AppCompatActivity() {
         val bar = LinearProgressIndicator(this).apply {
             isIndeterminate = false
             max = 100
-            setPadding(48, 32, 48, 0)
+            setPadding(64, 40, 64, 0)
         }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle("Téléchargement de la ${rel.version}…")
@@ -536,13 +785,5 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }.start()
-    }
-
-    private fun share() {
-        val url = webView.url ?: return
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(Intent.EXTRA_SUBJECT, webView.title)
-            .putExtra(Intent.EXTRA_TEXT, url)
-        startActivity(Intent.createChooser(send, getString(R.string.menu_share)))
     }
 }

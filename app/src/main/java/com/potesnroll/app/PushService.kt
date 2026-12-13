@@ -29,7 +29,7 @@ class PushService : FirebaseMessagingService() {
                 Badge.bump(ctx, alerts = 1)
                 Notifs.alert(
                     ctx, ForumChecker.Alert(id, d["text"] ?: "Nouvelle alerte", d["url"] ?: Forum.INDEX),
-                    topic = d["topic"]
+                    topic = d["topic"], excerpt = d["excerpt"]
                 )
             }
             "pm" -> {
@@ -40,7 +40,7 @@ class PushService : FirebaseMessagingService() {
                 Notifs.pushPm(
                     ctx, d["id"] ?: "0", d["title"], d["text"] ?: "",
                     d["url"] ?: (Forum.INDEX + "?action=pm"),
-                    fromId = d["from_id"], fromName = d["from_name"]
+                    fromId = d["from_id"], fromName = d["from_name"], excerpt = d["excerpt"]
                 )
             }
         }

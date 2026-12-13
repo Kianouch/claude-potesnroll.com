@@ -2,7 +2,7 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:enabled="true"
-        android:icon="@drawable/ic_shortcut"
+        android:icon="@drawable/ic_shortcut_pick"
         android:shortcutId="unread"
         android:shortcutShortLabel="@string/sc_unread">
         <intent
@@ -13,7 +13,7 @@
     </shortcut>
     <shortcut
         android:enabled="true"
-        android:icon="@drawable/ic_shortcut"
+        android:icon="@drawable/ic_shortcut_pick"
         android:shortcutId="replies"
         android:shortcutShortLabel="@string/sc_replies">
         <intent
@@ -24,7 +24,7 @@
     </shortcut>
     <shortcut
         android:enabled="true"
-        android:icon="@drawable/ic_shortcut"
+        android:icon="@drawable/ic_shortcut_pick"
         android:shortcutId="pm"
         android:shortcutShortLabel="@string/sc_pm">
         <intent
@@ -35,7 +35,7 @@
     </shortcut>
     <shortcut
         android:enabled="true"
-        android:icon="@drawable/ic_shortcut"
+        android:icon="@drawable/ic_shortcut_pick"
         android:shortcutId="alerts"
         android:shortcutShortLabel="@string/sc_alerts">
         <intent

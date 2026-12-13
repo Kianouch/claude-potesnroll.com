@@ -4,24 +4,13 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/brand"
+    android:background="@color/page_bg"
     android:orientation="vertical">
-
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/brand"
-        android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.Material3"
-        app:title="@string/app_name"
-        app:titleTextColor="@color/white" />
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@color/page_bg">
+        android:layout_weight="1">
 
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
             android:id="@+id/swipe"
@@ -40,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="top"
             android:visibility="gone"
-            app:indicatorColor="@color/brand_accent"
+            app:trackColor="@android:color/transparent"
             app:trackThickness="3dp" />
 
         <LinearLayout
@@ -48,23 +37,41 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@color/page_bg"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="32dp"
             android:visibility="gone">
 
+            <ImageView
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_cloud_off"
+                app:tint="@color/on_surface_muted" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/offline_title"
+                android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="@string/offline"
-                android:textAppearance="?attr/textAppearanceBodyLarge" />
+                android:text="@string/offline_text"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/on_surface_muted" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/retry"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="24dp"
                 android:text="@string/retry" />
         </LinearLayout>
 
@@ -75,4 +82,11 @@
             android:background="#FF000000"
             android:visibility="gone" />
     </FrameLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/nav" />
 </LinearLayout>

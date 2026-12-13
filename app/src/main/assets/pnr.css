@@ -1,0 +1,65 @@
+/* Habillage du forum dans l'appli Potes'n'Roll (jour et nuit). */
+
+/* La navigation est dans la barre d'onglets de l'appli */
+html.pnr-member #top_section,
+html.pnr-member #header,
+html.pnr-app a.mobile_user_menu,
+html.pnr-app #main_menu {
+	display: none !important;
+}
+
+/* Pleine largeur, sans cadre autour du contenu */
+html.pnr-app {
+	background: #e9eef2;
+	scroll-padding-top: 0;
+}
+html.pnr-app #wrapper,
+html.pnr-app #header,
+html.pnr-app #top_section .inner_wrap,
+html.pnr-app #footer .inner_wrap {
+	width: 100%;
+	max-width: none;
+}
+html.pnr-app #wrapper {
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	margin: 0;
+}
+html.pnr-member #wrapper {
+	padding-top: 4px;
+}
+html.pnr-app #footer {
+	padding: 12px 8px 16px;
+}
+
+/* Texte un peu plus grand et cibles tactiles plus confortables */
+html.pnr-app body {
+	font-size: 93%;
+	-webkit-text-size-adjust: 100%;
+	-webkit-tap-highlight-color: rgba(232, 129, 26, 0.18);
+}
+html.pnr-app .pagelinks .nav_page,
+html.pnr-app .pagelinks .current_page {
+	padding: 0.3em 0.55em;
+}
+html.pnr-app .navigate_section ul {
+	padding: 6px 8px;
+}
+html.pnr-app input[type="text"],
+html.pnr-app input[type="password"],
+html.pnr-app input[type="search"],
+html.pnr-app input[type="email"],
+html.pnr-app input[type="url"],
+html.pnr-app input[type="number"],
+html.pnr-app select,
+html.pnr-app textarea {
+	font-size: 16px; /* évite le zoom automatique à la saisie */
+	max-width: 100%;
+}
+html.pnr-app .post img.bbc_img,
+html.pnr-app .post img.atc_img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 4px;
+}

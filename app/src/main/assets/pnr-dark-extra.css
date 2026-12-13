@@ -1,0 +1,32 @@
+/* Retouches manuelles du thème sombre (après la partie générée). */
+html.pnr-dark {
+	color-scheme: dark;
+	background: #14181c;
+}
+html.pnr-dark body {
+	background: #14181c;
+	color: #c9ced3;
+}
+html.pnr-dark #wrapper {
+	background: #14181c;
+}
+html.pnr-dark a,
+html.pnr-dark a:link,
+html.pnr-dark a:visited {
+	color: #8fbde6;
+}
+html.pnr-dark a:hover {
+	color: #b9d8f3;
+}
+html.pnr-dark .button.active,
+html.pnr-dark .button.active:hover,
+html.pnr-dark a.button.active {
+	color: #fff;
+}
+/* Couleurs choisies dans les messages (BBCode) trop sombres pour le fond */
+html.pnr-dark .post [style*="color: black"],
+html.pnr-dark .post [style*="color:#000"],
+html.pnr-dark .post [style*="color: #000"],
+html.pnr-dark .post [style*="color: navy"] {
+	color: inherit !important;
+}

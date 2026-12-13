@@ -9,6 +9,14 @@ import androidx.preference.PreferenceManager
 object Forum {
     const val BASE = "https://www.potesnroll.com/"
     const val INDEX = BASE + "index.php"
+    const val UNREAD = "$INDEX?action=unread"
+    const val REPLIES = "$INDEX?action=unreadreplies"
+    const val ALERTS = "$INDEX?action=profile;area=showalerts"
+    const val PM = "$INDEX?action=pm"
+    const val PROFILE = "$INDEX?action=profile"
+    const val LOGIN = "$INDEX?action=login"
+    const val SEARCH = "$INDEX?action=search"
+    const val CHANGELOG = "https://github.com/Kianouch/potesnroll.com-Android/blob/main/CHANGELOG.md"
 
     fun url(path: String): String = if (path.startsWith("http")) path else BASE + path.trimStart('/')
 
@@ -50,6 +58,7 @@ object Prefs {
     fun setLong(c: Context, key: String, v: Long) = sp(c).edit().putLong(key, v).apply()
 
     fun bool(c: Context, key: String, def: Boolean): Boolean = sp(c).getBoolean(key, def)
+    fun setBool(c: Context, key: String, v: Boolean) = sp(c).edit().putBoolean(key, v).apply()
 
     fun flag(c: Context, key: String): Boolean = sp(c).getBoolean(key, false)
     fun setFlag(c: Context, key: String) = sp(c).edit().putBoolean(key, true).apply()

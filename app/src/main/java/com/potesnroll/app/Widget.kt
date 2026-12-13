@@ -20,12 +20,17 @@ import kotlin.concurrent.thread
 
 /** Compteur de non-lus (alertes + MP), utilisé pour la pastille et le widget. */
 object Badge {
+    /** Prévenu à chaque changement (l'écran principal met à jour ses pastilles). */
+    @Volatile
+    var listener: (() -> Unit)? = null
+
     fun count(ctx: Context) = Prefs.int(ctx, "unread_alerts") + Prefs.int(ctx, "unread_pms")
 
     fun set(ctx: Context, alerts: Int, pms: Int) {
-        Prefs.setInt(ctx, "unread_alerts", alerts)
-        Prefs.setInt(ctx, "unread_pms", pms)
+        Prefs.setInt(ctx, "unread_alerts", alerts.coerceAtLeast(0))
+        Prefs.setInt(ctx, "unread_pms", pms.coerceAtLeast(0))
         PnrWidget.render(ctx)
+        listener?.invoke()
     }
 
     fun bump(ctx: Context, alerts: Int = 0, pms: Int = 0) =
@@ -95,11 +100,11 @@ class PnrWidget : AppWidgetProvider() {
 
             val alerts = Prefs.int(ctx, "unread_alerts")
             val pms = Prefs.int(ctx, "unread_pms")
-            v.setTextViewText(R.id.w_alerts, "🔔 $alerts")
-            v.setTextViewText(R.id.w_pms, "✉ $pms")
+            v.setTextViewText(R.id.w_alerts, alerts.toString())
+            v.setTextViewText(R.id.w_pms, pms.toString())
             v.setOnClickPendingIntent(R.id.w_title, open(ctx, Forum.INDEX + "?action=unread", 0))
-            v.setOnClickPendingIntent(R.id.w_alerts, open(ctx, Forum.INDEX + "?action=profile;area=showalerts", 1))
-            v.setOnClickPendingIntent(R.id.w_pms, open(ctx, Forum.INDEX + "?action=pm", 2))
+            v.setOnClickPendingIntent(R.id.w_alerts_box, open(ctx, Forum.INDEX + "?action=profile;area=showalerts", 1))
+            v.setOnClickPendingIntent(R.id.w_pms_box, open(ctx, Forum.INDEX + "?action=pm", 2))
 
             val posts = try {
                 JSONArray(Prefs.string(ctx, "widget_posts") ?: "[]")

@@ -118,6 +118,16 @@ class ForumPoster(private val ctx: Context) {
         }
     }
 
+    /** Marque une alerte comme lue (même lien que le bouton du forum, avec le jeton de session). */
+    fun markAlertRead(alertId: String): Boolean {
+        val html = base(Forum.INDEX).execute().body()
+        val sid = Regex("smf_session_id\\s*=\\s*\"([^\"]+)\"").find(html)?.groupValues?.get(1) ?: return false
+        val svar = Regex("smf_session_var\\s*=\\s*\"([^\"]+)\"").find(html)?.groupValues?.get(1) ?: return false
+        val res = base(Forum.INDEX + "?action=profile;area=showalerts;do=read;aid=$alertId;$svar=$sid")
+            .ignoreHttpErrors(true).execute()
+        return res.statusCode() < 400
+    }
+
     /** Champs du formulaire, comme un navigateur les enverrait (sans les boutons Aperçu/Brouillon). */
     private fun collect(form: Element): MutableList<Pair<String, String>> {
         val out = mutableListOf<Pair<String, String>>()
@@ -149,5 +159,34 @@ class ForumPoster(private val ctx: Context) {
             if (t.isNotEmpty()) return t.take(160)
         }
         return null
+    }
+}
+
+/** Bouton « Marquer comme lu » d'une notification d'alerte. */
+class MarkReadReceiver : BroadcastReceiver() {
+    companion object {
+        const val EXTRA_ALERT = "alert_id"
+    }
+
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val alert = intent.getStringExtra(EXTRA_ALERT) ?: return
+        Notifs.cancel(ctx, intent.getIntExtra(ReplyReceiver.EXTRA_NOTIF_ID, 0))
+        Badge.bump(ctx, alerts = -1)
+        val req = OneTimeWorkRequestBuilder<MarkReadWorker>()
+            .setInputData(workDataOf("alert" to alert))
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(ctx).enqueue(req)
+    }
+}
+
+class MarkReadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        val alert = inputData.getString("alert") ?: return@withContext Result.success()
+        try {
+            ForumPoster(applicationContext).markAlertRead(alert)
+        } catch (_: Exception) {
+        }
+        Result.success()
     }
 }

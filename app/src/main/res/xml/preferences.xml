@@ -1,111 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory app:title="Affichage">
+    <PreferenceCategory app:iconSpaceReserved="false" app:title="Apparence">
         <ListPreference
-            app:key="theme"
-            app:title="Mode jour / nuit"
             app:defaultValue="auto"
             app:entries="@array/theme_entries"
             app:entryValues="@array/theme_values"
+            app:iconSpaceReserved="false"
+            app:key="theme"
+            app:title="Mode jour / nuit"
             app:useSimpleSummaryProvider="true" />
         <ListPreference
-            app:key="text_zoom"
-            app:title="Taille du texte"
             app:defaultValue="100"
             app:entries="@array/zoom_entries"
             app:entryValues="@array/zoom_values"
-            app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            app:key="start_page"
-            app:title="Page d'ouverture"
-            app:defaultValue="index.php"
-            app:entries="@array/start_entries"
-            app:entryValues="@array/start_values"
-            app:useSimpleSummaryProvider="true" />
-        <SwitchPreferenceCompat
-            app:key="pull_to_refresh"
-            app:title="Tirer pour rafraîchir"
-            app:defaultValue="true" />
-    </PreferenceCategory>
-
-    <PreferenceCategory app:title="Photos">
-        <SwitchPreferenceCompat
-            app:key="photo_compress"
-            app:title="Réduire les photos avant l'envoi"
-            app:summary="Plus rapide, et évite la limite de taille des pièces jointes du forum"
-            app:defaultValue="true" />
-        <ListPreference
-            app:key="photo_max"
-            app:dependency="photo_compress"
-            app:title="Taille maximale"
-            app:defaultValue="2048"
-            app:entries="@array/photo_entries"
-            app:entryValues="@array/photo_values"
+            app:iconSpaceReserved="false"
+            app:key="text_zoom"
+            app:title="Taille du texte"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="Notifications">
-        <Preference
-            app:key="push_status"
-            app:title="Push instantané" />
+    <PreferenceCategory app:iconSpaceReserved="false" app:title="Notifications">
         <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
             app:key="notif_enabled"
-            app:title="Activer les notifications"
-            app:summary="L'appli vérifie le forum en arrière-plan avec ta connexion"
-            app:defaultValue="true" />
+            app:title="Recevoir les notifications" />
         <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:dependency="notif_enabled"
+            app:iconSpaceReserved="false"
             app:key="notif_alerts"
-            app:dependency="notif_enabled"
-            app:title="Alertes"
-            app:summary="Réponses à tes sujets, citations, mentions, j'aime…"
-            app:defaultValue="true" />
+            app:summary="Réponses, citations, mentions, j'aime"
+            app:title="Alertes" />
         <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:dependency="notif_enabled"
+            app:iconSpaceReserved="false"
             app:key="notif_pm"
-            app:dependency="notif_enabled"
-            app:title="Messages privés"
-            app:defaultValue="true" />
+            app:title="Messages privés" />
         <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:dependency="notif_enabled"
+            app:iconSpaceReserved="false"
             app:key="notif_posts"
-            app:dependency="notif_enabled"
-            app:title="Tous les nouveaux messages"
-            app:summary="Chaque nouveau message posté par les potes (sauf les tiens)"
-            app:defaultValue="false" />
-        <ListPreference
-            app:key="notif_interval"
-            app:dependency="notif_enabled"
-            app:title="Vérification de secours"
-            app:defaultValue="15"
-            app:entries="@array/interval_entries"
-            app:entryValues="@array/interval_values" />
-        <Preference
-            app:key="notif_test"
-            app:title="Vérifier maintenant"
-            app:summary="Lance une vérification et affiche le résultat en notification" />
-        <Preference
-            app:key="battery"
-            app:title="Optimisation de la batterie"
-            app:summary="Si les notifications arrivent en retard, exclus l'appli de l'optimisation" />
-        <Preference
-            app:key="notif_system"
-            app:title="Réglages Android des notifications"
-            app:summary="Sons, vibration, priorité par catégorie" />
+            app:summary="Chaque nouveau message des potes"
+            app:title="Tous les nouveaux messages" />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="Mises à jour">
+    <PreferenceCategory app:iconSpaceReserved="false" app:title="Photos">
         <SwitchPreferenceCompat
-            app:key="update_auto"
-            app:title="Vérifier automatiquement"
-            app:summary="Une fois par jour, avec une notification quand une nouvelle version sort"
-            app:defaultValue="true" />
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="photo_compress"
+            app:summary="Envoi plus rapide, sans limite de taille"
+            app:title="Réduire les photos avant l'envoi" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:iconSpaceReserved="false" app:title="Appli">
         <Preference
+            app:iconSpaceReserved="false"
             app:key="update_check"
             app:title="Rechercher une mise à jour" />
-    </PreferenceCategory>
-
-    <PreferenceCategory app:title="À propos">
         <Preference
-            app:key="version"
-            app:title="Version" />
+            app:fragment="com.potesnroll.app.SettingsActivity$AdvancedFragment"
+            app:iconSpaceReserved="false"
+            app:key="advanced"
+            app:summary="Diagnostic des notifications, batterie, démarrage"
+            app:title="@string/settings_advanced" />
     </PreferenceCategory>
 </PreferenceScreen>

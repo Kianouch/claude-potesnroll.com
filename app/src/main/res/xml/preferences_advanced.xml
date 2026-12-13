@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:iconSpaceReserved="false" app:title="Notifications">
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="push_status"
+            app:title="Push instantané" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="notif_test"
+            app:summary="Lance une vérification et affiche le diagnostic en notification"
+            app:title="Tester les notifications" />
+        <ListPreference
+            app:defaultValue="15"
+            app:entries="@array/interval_entries"
+            app:entryValues="@array/interval_values"
+            app:iconSpaceReserved="false"
+            app:key="notif_interval"
+            app:title="Vérification de secours" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="battery"
+            app:summary="À régler si les notifications arrivent en retard"
+            app:title="Optimisation de la batterie" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="notif_system"
+            app:summary="Sons, vibration, priorité par catégorie"
+            app:title="Réglages Android des notifications" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:iconSpaceReserved="false" app:title="Navigation">
+        <ListPreference
+            app:defaultValue="index.php"
+            app:entries="@array/start_entries"
+            app:entryValues="@array/start_values"
+            app:iconSpaceReserved="false"
+            app:key="start_page"
+            app:title="Page d'ouverture"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="pull_to_refresh"
+            app:title="Tirer pour rafraîchir" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:iconSpaceReserved="false" app:title="Photos">
+        <ListPreference
+            app:defaultValue="2048"
+            app:entries="@array/photo_entries"
+            app:entryValues="@array/photo_values"
+            app:iconSpaceReserved="false"
+            app:key="photo_max"
+            app:title="Taille maximale des photos envoyées"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:iconSpaceReserved="false" app:title="Appli">
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="update_auto"
+            app:summary="Vérification quotidienne, avec une notification"
+            app:title="Mises à jour automatiques" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="changelog"
+            app:title="Nouveautés des versions" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="version"
+            app:selectable="false"
+            app:title="Version" />
+    </PreferenceCategory>
+</PreferenceScreen>

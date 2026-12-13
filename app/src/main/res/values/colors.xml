@@ -3,5 +3,14 @@
     <color name="brand">#FF16202C</color>
     <color name="brand_accent">#FFF28C28</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Jour -->
     <color name="page_bg">#FFFFFFFF</color>
+    <color name="nav_bg">#FFF3F5F8</color>
+    <color name="sheet_bg">#FFFFFFFF</color>
+    <color name="on_surface">#FF1B2430</color>
+    <color name="on_surface_muted">#FF5C6875</color>
+    <color name="accent">#FFC9650A</color>
+    <color name="on_accent">#FFFFFFFF</color>
+    <color name="indicator">#FFFFDDB8</color>
+    <color name="divider">#FFDDE2E8</color>
 </resources>

@@ -1,11 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Un seul thème : les couleurs changent entre values/ et values-night/ -->
     <style name="Theme.PotesnRoll" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/brand_accent</item>
-        <item name="colorSecondary">@color/brand_accent</item>
-        <item name="android:statusBarColor">@color/brand</item>
-        <item name="android:navigationBarColor">@color/brand</item>
-        <!-- Indique à la WebView si elle doit assombrir le forum -->
-        <item name="android:isLightTheme" tools:targetApi="q">true</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/indicator</item>
+        <item name="colorOnPrimaryContainer">@color/on_surface</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorSecondaryContainer">@color/indicator</item>
+        <item name="colorOnSecondaryContainer">@color/on_surface</item>
+        <item name="colorTertiary">@color/accent</item>
+        <item name="colorSurface">@color/page_bg</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/page_bg</item>
+        <item name="colorSurfaceContainerLow">@color/sheet_bg</item>
+        <item name="colorSurfaceContainer">@color/nav_bg</item>
+        <item name="colorSurfaceContainerHigh">@color/sheet_bg</item>
+        <item name="colorSurfaceContainerHighest">@color/nav_bg</item>
+        <item name="colorOutline">@color/on_surface_muted</item>
+        <item name="colorOutlineVariant">@color/divider</item>
+        <item name="android:colorBackground">@color/page_bg</item>
+        <item name="android:windowBackground">@color/page_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/light_theme</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/light_theme</item>
+        <item name="android:isLightTheme" tools:targetApi="q">@bool/light_theme</item>
+    </style>
+
+    <!-- Écran de démarrage -->
+    <style name="Theme.PotesnRoll.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.PotesnRoll</item>
+    </style>
+
+    <!-- Visionneuse d'images : toujours sombre -->
+    <style name="Theme.PotesnRoll.Viewer" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

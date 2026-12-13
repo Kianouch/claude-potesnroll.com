@@ -73,6 +73,12 @@ jobs:
           name: PotesnRoll-${{ env.VERSION_NAME }}
           path: out/*.apk
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-pour-captures
+          path: out/*.apk
+          retention-days: 3
+
       - name: Notes de version (CHANGELOG.md)
         if: env.PUBLISH == 'true'
         run: |
@@ -89,3 +95,59 @@ jobs:
           name: Potes'n'Roll ${{ env.VERSION_NAME }}
           target_commitish: ${{ github.sha }}
           files: out/*.apk
+
+  # Lance l'appli dans un émulateur et prend des captures de chaque écran
+  captures-appli:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-pour-captures
+          path: apk
+
+      - name: Accélération matérielle (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash tools/shots.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-appli
+          path: shots
+
+  # Affiche le vrai forum (pages publiques) avec l'habillage de l'appli, jour et nuit
+  captures-forum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install playwright && playwright install --with-deps chromium
+
+      - run: python tools/web_shots.py shots-web
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-forum
+          path: shots-web
